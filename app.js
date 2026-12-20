@@ -4,7 +4,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 const $ = (id) => document.getElementById(id);
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_");
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-let currentUser = null, products = [], authMode = "signin", selectedFilter = "all", currentRole = "customer";
+let currentUser = null, products = [], authMode = "signin", selectedFilter = "all", searchTerm = "", currentRole = "customer";
 
 const money = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
 const toast = (message) => { $("toast").textContent = message; $("toast").classList.remove("hidden"); setTimeout(()=>$("toast").classList.add("hidden"),3500); };
@@ -34,7 +34,7 @@ async function loadProducts() {
   products = data || []; renderProducts();
 }
 function renderProducts() {
-  const list = products.filter(p => selectedFilter === "all" || p.category === selectedFilter);
+  const list = products.filter(p => (selectedFilter === "all" || p.category === selectedFilter) && (p.name + " " + (p.description || "")).toLowerCase().includes(searchTerm));
   $("product-grid").innerHTML = list.length ? list.map(p => {
     const icon = p.category === "robux" ? "R$" : p.category === "service" ? "⚡" : "✦";
     const tag = p.category === "robux" ? "ROBUX" : p.category === "service" ? "CÀY THUÊ" : "SẢN PHẨM";
@@ -116,6 +116,8 @@ $("deposit-form").addEventListener("submit",async e=>{
   const d=Array.isArray(data)?data[0]:data;
   notice("deposit-result","Đã tạo yêu cầu nạp "+money(amount)+". Mã chuyển khoản: "+d.deposit_code); $("payment-instructions").innerHTML="<b>Số tiền:</b> "+money(amount)+"<br><b>Nội dung chuyển khoản:</b> "+escapeHtml(d.deposit_code)+"<br><small>Chỉ cộng tiền sau khi webhook ngân hàng xác minh.</small>";
 });
+const productSearch = $("product-search");
+if (productSearch) productSearch.addEventListener("input", () => { searchTerm = productSearch.value.trim().toLowerCase(); renderProducts(); });
 document.addEventListener("click",e=>{
   const close=e.target.closest("[data-close]");if(close){hideModal("auth-modal");hideModal("order-modal");}
   const filter=e.target.closest("[data-filter]");if(filter){selectedFilter=filter.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===filter));renderProducts();}
