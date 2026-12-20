@@ -197,3 +197,235 @@ input:focus,select:focus,textarea:focus{border-color:#8b7cff!important;box-shado
 #admin-products .admin-table{min-width:650px}
 #admin-products small{color:var(--muted);display:inline-block;max-width:300px;white-space:normal;line-height:1.5}
 @media(max-width:760px){.payment-qr-image{max-width:270px}}
+
+
+/* ANBUI PREMIUM REDESIGN — December 2026 */
+:root{
+ --bg:#070914;--panel:#101426;--panel-2:#151b31;--line:#29304c;
+ --text:#f7f8ff;--muted:#a2abc4;--blue:#8b7cff;--cyan:#5de1f2;
+ --accent:#9a82ff;--accent2:#52ddec;--green:#67e5b1;
+}
+html{scroll-padding-top:110px}
+body{
+ background:
+ radial-gradient(ellipse at 12% 0%,rgba(116,83,255,.20),transparent 34%),
+ radial-gradient(ellipse at 92% 18%,rgba(35,190,220,.12),transparent 28%),
+ linear-gradient(180deg,#090b19 0%,#080b16 48%,#0b1020 100%);
+ color:#f7f8ff;
+}
+.announcement-bar{
+ min-height:36px;background:linear-gradient(90deg,#17152f,#24204a 48%,#102d3c);
+ border-bottom:1px solid #8c7aff35;font-size:10px;letter-spacing:.13em
+}
+.topbar{
+ max-width:none;min-height:86px;padding:14px max(calc((100% - 1280px)/2),28px);
+ background:rgba(8,11,25,.84);border-bottom:1px solid #aab4e51c;
+ box-shadow:0 14px 50px #0004;gap:32px
+}
+.brand{font-size:15px;letter-spacing:.12em}
+.brand-mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#a08aff,#50ddeb);box-shadow:0 8px 28px #8b7cff55;color:#0a1020}
+.main-nav{align-items:center;gap:5px}
+.main-nav a{font-size:11px;font-weight:700;color:#b8c0d8;padding:11px 13px;border-radius:10px;transition:.2s}
+.main-nav a:hover,.main-nav a:focus{background:#ffffff0d;color:#fff}
+.account{gap:9px}
+.account #wallet-label{font-weight:800;font-size:11px;padding:11px 14px;border:1px solid #5de1f23d;border-radius:12px;background:linear-gradient(135deg,#142d3a,#17172e);color:#8cecf2}
+.btn{border-radius:12px;padding:12px 18px;font-size:11px;letter-spacing:.01em}
+.btn-primary{background:linear-gradient(115deg,#927cff,#5adce9);box-shadow:0 8px 24px #7766f044;color:#080d1d}
+.btn-primary:hover{box-shadow:0 12px 30px #7766f066;transform:translateY(-2px)}
+.btn-outline{border-color:#ffffff28;background:#ffffff08;color:#e8ecfa}
+.category-strip{max-width:1280px;margin:20px auto 0;gap:10px}
+.category-chip{padding:11px 17px;border-radius:12px;background:#11172a;border-color:#ffffff16;font-size:11px}
+.category-chip.active,.category-chip:hover{background:linear-gradient(120deg,#6c56c833,#1a647244);border-color:#9c8bff88;box-shadow:0 5px 20px #6d5be51a}
+.category-chip-wallet{background:#102d32;color:#83eddf;border-color:#55dfce55}
+.hero{
+ max-width:1280px;min-height:520px;padding:84px 32px 72px;
+ grid-template-columns:1.08fr .92fr;gap:30px
+}
+.eyebrow{font-size:10px;letter-spacing:.22em;color:#8ce9f0}
+.hero h1{font-size:clamp(50px,6.4vw,82px);line-height:1.04;letter-spacing:-.065em;margin:22px 0}
+.hero h1 em{background:linear-gradient(100deg,#a99aff 5%,#70e8ed 90%);background-clip:text}
+.hero-copy>p{max-width:540px;font-size:15px;line-height:2;color:#aab4cd}
+.hero-actions{gap:14px;margin:32px 0}
+.hero-actions .btn{padding:15px 22px}
+.trust{gap:22px;color:#c1c9dd;font-size:10px}
+.hero-art{min-height:360px}
+.orb-one{width:330px;height:330px;background:radial-gradient(circle,#735ce866,transparent 70%);filter:blur(3px)}
+.orb-two{width:245px;height:245px;border:1px solid #80dce955;box-shadow:0 0 100px #648cff33,inset 0 0 55px #648cff18}
+.game-card{width:min(340px,90%);height:190px;border-radius:28px;border:1px solid #ffffff3b;background:linear-gradient(135deg,#252b50ed,#121a31ed);box-shadow:0 35px 100px #000b,0 0 70px #8172ff30;backdrop-filter:blur(18px)}
+.game-icon{border-radius:22px;box-shadow:0 12px 30px #4dd6e755}
+.game-lines b{font-size:22px;letter-spacing:.08em}
+.game-lines span{letter-spacing:.17em}
+.float-tag{position:absolute;z-index:2;right:4%;bottom:15%;padding:12px 18px;border:1px solid #8b7cff66;border-radius:14px;background:#14172ddd;box-shadow:0 14px 35px #0007;font-size:11px;letter-spacing:.18em}
+.stats{
+ max-width:1216px;margin:0 auto 36px;padding:23px 30px;border:1px solid #ffffff18;
+ border-radius:20px;background:linear-gradient(110deg,#171d35dd,#10182bdd);
+ box-shadow:0 22px 60px #0004;backdrop-filter:blur(14px)
+}
+.stats div{padding:4px 20px;border-right:1px solid #ffffff16}
+.stats div:last-child{border:0}
+.stats b{font-size:26px;background:linear-gradient(120deg,#a99aff,#6ce4ed);background-clip:text;color:transparent}
+.stats span{font-size:11px;color:#c0c9dc}
+.section,.page-section{max-width:1280px}
+.section{padding-top:72px;padding-bottom:82px}
+.section-head{align-items:flex-end;margin-bottom:28px}
+.section-head h2,.page-section h2{font-size:clamp(30px,3.5vw,43px);letter-spacing:-.045em;line-height:1.15;margin:12px 0}
+.section-head p{font-size:12px}
+.shop-tools{min-width:min(100%,480px);gap:14px}
+#product-search,.admin-search{background:#11172a;border:1px solid #343b5c;border-radius:13px;padding:14px 16px;color:#fff;font:12px 'Be Vietnam Pro',sans-serif}
+#product-search:focus,.admin-search:focus{border-color:#9888ff;box-shadow:0 0 0 4px #8b7cff20}
+.filters{gap:7px}
+.filter{border:1px solid #ffffff1c;border-radius:10px;background:#11172a;color:#b9c2d8;font:700 10px 'Be Vietnam Pro',sans-serif;padding:10px 13px;cursor:pointer}
+.filter.active,.filter:hover{background:#6d5bd633;border-color:#a394ff88;color:#fff}
+.product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.product{
+ min-height:270px;padding:25px;border-radius:20px;border:1px solid #ffffff1b;
+ background:linear-gradient(150deg,rgba(29,37,67,.96),rgba(14,20,38,.98) 70%);
+ box-shadow:0 18px 48px #0003;transition:transform .25s,border-color .25s,box-shadow .25s
+}
+.product:before{height:3px;background:linear-gradient(90deg,#9a80ff,#53ddea);opacity:.9}
+.product:hover{transform:translateY(-7px);border-color:#a391ff99;box-shadow:0 25px 65px #0007,0 0 35px #7868e51a}
+.product-top{margin-bottom:22px}
+.product-icon{width:58px;height:58px;border-radius:18px;background:linear-gradient(140deg,#5143a0,#176477);box-shadow:0 10px 28px #5348a744;font-size:23px}
+.product .pill{padding:7px 11px;border-radius:999px;background:#ffffff0b;border-color:#72e6d54a;color:#8de9de;font-size:9px}
+.product h3{font-size:18px;letter-spacing:-.02em;margin:0 0 10px}
+.product p{font-size:12px;line-height:1.8;color:#aab4cd;min-height:43px}
+.product-bottom{margin-top:20px;padding-top:17px;border-top:1px solid #ffffff17;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.price{font-size:19px;font-weight:900;letter-spacing:-.03em;color:#8ce9e9}
+.buy-btn{padding:11px 16px}
+.empty{padding:35px;border:1px dashed #ffffff2c;border-radius:18px;background:#11172a;color:#aab4c9;text-align:center}
+.callout{max-width:1216px;margin:20px auto 50px;padding:58px 66px;border:1px solid #8d7cff45;border-radius:26px;background:radial-gradient(circle at 80% 20%,#4e57a044,transparent 35%),linear-gradient(120deg,#1b2041,#102635);box-shadow:0 24px 70px #0005}
+.callout h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.05em}
+.callout p{max-width:530px}
+.robux-symbol{font-size:clamp(90px,14vw,160px);font-weight:900;color:#85e8ec;text-shadow:0 0 65px #58dce955;transform:rotate(-10deg)}
+.compact{padding-top:30px;padding-bottom:75px}
+.text-link{color:#9e91ff;font-size:12px;font-weight:800}
+.page-section{padding-top:78px;padding-bottom:90px}
+.page-section>div:first-child>h2{margin-top:12px}
+.panel,.profile-card,.orders-list{
+ border:1px solid #ffffff1b;border-radius:20px;background:linear-gradient(145deg,#171e35,#101629);
+ box-shadow:0 20px 60px #0004
+}
+.panel{padding:27px}
+.panel h3{font-size:19px;letter-spacing:-.025em}
+label{font-size:11px;font-weight:700;color:#c9d1e4}
+input,select,textarea{border:1px solid #343c5c!important;border-radius:11px!important;background:#0b1122!important;color:#f7f8ff!important;padding:13px 14px!important;font:12px 'Be Vietnam Pro',sans-serif!important}
+input::placeholder,textarea::placeholder{color:#68738f}
+label input,label select,label textarea{margin-top:8px}
+.deposit-section>div:first-child{margin-bottom:30px}
+.payment-layout{gap:24px}
+.payment-qr{background:linear-gradient(145deg,#1b2541,#101629)}
+.payment-qr h3{font-size:18px;text-align:center;letter-spacing:.03em}
+.payment-qr>.muted{text-align:center;margin-left:auto;margin-right:auto}
+.payment-qr-image{width:min(100%,330px);padding:13px;border-radius:20px;box-shadow:0 18px 45px #0007}
+.payment-instructions{padding:15px;border:1px solid #5de1f233;border-radius:13px;background:#0b2630;color:#baf5f0;font-size:11px;line-height:1.9}
+.amount-presets{display:flex;gap:9px;margin:12px 0}
+.amount-presets button{border:1px solid #ffffff25;border-radius:10px;background:#171e35;color:#dbe2f4;padding:10px 14px;font:700 10px 'Be Vietnam Pro',sans-serif;cursor:pointer}
+.profile-card{padding:25px;gap:20px}
+.profile-card img{width:68px;height:68px;border-radius:20px;border:2px solid #8b7cff}
+.profile-info h3{font-size:20px;margin:7px 0}
+.profile-balance{padding:16px 20px;border:1px solid #55dfe344;border-radius:15px;background:#0e2932}
+.profile-balance b{color:#8ce9e9;font-size:21px}
+.orders-list{padding:20px}
+.order-row{padding:15px 10px;border-bottom:1px solid #ffffff14;font-size:11px}
+footer{margin-top:40px;padding:35px max(calc((100% - 1216px)/2),24px);border-top:1px solid #ffffff18;background:#090d1b;display:flex;align-items:center;justify-content:space-between;gap:20px;color:#9da8c0;font-size:10px}
+.footer-links{gap:20px}
+.footer-links a:hover{color:#8debf0}
+.support-float{right:24px;bottom:24px;padding:13px 18px 13px 13px;border:1px solid #b2a4ff88;border-radius:17px;background:linear-gradient(120deg,#5946c7,#146c83);box-shadow:0 18px 50px #0008}
+.modal{background:#050713cc;backdrop-filter:blur(12px)}
+.modal-card{border:1px solid #ffffff28;border-radius:24px;background:linear-gradient(145deg,#1a2140,#101629);box-shadow:0 35px 100px #000b;padding:34px}
+.modal-card h2{font-size:28px;letter-spacing:-.04em}
+.notice{padding:13px 15px;border:1px solid #69d9d244;border-radius:12px;background:#102a31;color:#a5f1df;font-size:11px;line-height:1.7}
+.toast{border:1px solid #8b7cff77;border-radius:13px;background:#1a2040;color:white;box-shadow:0 15px 45px #0008}
+
+/* Admin area: deliberate dashboard hierarchy */
+.admin-section{max-width:1320px;margin:34px auto 80px;padding:34px 30px 55px;border:1px solid #ffffff1d;border-radius:28px;background:linear-gradient(145deg,#11182cF2,#0d1325F5);box-shadow:0 30px 100px #0007}
+.admin-section>.section-head{padding:6px 4px 25px;border-bottom:1px solid #ffffff17}
+.admin-section>.section-head h2{font-size:36px}
+.admin-section>.section-head .muted{font-size:12px}
+.admin-stats{grid-template-columns:repeat(5,minmax(0,1fr));gap:15px;margin:25px 0 42px}
+.admin-stat{position:relative;overflow:hidden;min-height:112px;padding:21px;border:1px solid #ffffff1c;border-radius:18px;background:linear-gradient(145deg,#20294a,#121a30);box-shadow:0 14px 35px #0003}
+.admin-stat:after{content:"";position:absolute;width:100px;height:100px;right:-35px;top:-40px;border-radius:50%;background:#8c7cff20;filter:blur(5px)}
+.admin-stat span{font-size:10px;font-weight:700;color:#aeb9d2}
+.admin-stat b{font-size:27px;color:#91e7ed;margin-top:13px;position:relative;z-index:1}
+.admin-block{margin:35px 0 0;padding:25px;border:1px solid #ffffff16;border-radius:21px;background:#ffffff05}
+.admin-block .section-head{margin-bottom:20px}
+.admin-block h3{font-size:20px;letter-spacing:-.025em}
+.admin-grid{gap:20px;align-items:start}
+.admin-grid>.panel{height:100%;padding:25px}
+.admin-grid .panel h3{margin:0 0 19px}
+.admin-grid label{display:block;margin:15px 0}
+.admin-grid input,.admin-grid select,.admin-grid textarea{width:100%;display:block}
+.admin-product-active{display:flex!important;align-items:center;gap:11px;padding:12px 14px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff07}
+.admin-product-active input{width:17px!important;height:17px;margin:0}
+.admin-product-actions{gap:10px;margin-top:18px}
+.admin-table-wrap{border:1px solid #303958;border-radius:16px;background:#0d1427;box-shadow:0 12px 35px #0003}
+.admin-table{min-width:760px;font-size:11px}
+.admin-table th{padding:15px;background:#1b2440;color:#aebbe0;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.admin-table td{padding:15px;border-bottom:1px solid #ffffff12;color:#e2e8f6}
+.admin-table tr:hover td{background:#ffffff05}
+.admin-table .btn{padding:8px 12px;border-radius:9px}
+.admin-table .btn-danger{background:#922e4a!important}
+.admin-role{background:#443d7c55;color:#c7bcff;border:1px solid #9d8cff44}
+.admin-status-select{border-radius:9px;background:#111a30;color:#fff;border:1px solid #394464;padding:9px}
+.admin-search{width:min(100%,340px);padding:12px 15px}
+.admin-empty{padding:28px}
+#admin-products small{color:#9ba8c4}
+#admin-product-form-title{color:#a99aff}
+.admin-section .btn-outline:hover{border-color:#a99aff;color:#fff;background:#8b7cff18}
+.admin-section .btn-danger:hover{filter:brightness(1.15)}
+@media(max-width:1000px){
+ .topbar{padding-left:20px;padding-right:20px;gap:16px}
+ .main-nav{gap:0}.main-nav a{padding:10px 8px;font-size:10px}
+ .hero{padding-left:26px;padding-right:26px}
+ .admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .topbar{min-height:auto;flex-wrap:wrap;padding:13px 16px;gap:12px}
+ .topbar nav{order:3;width:100%;overflow-x:auto;flex:1 0 100%;padding-bottom:3px}
+ .main-nav a{white-space:nowrap}
+ .account{margin-left:auto}
+ .hero{grid-template-columns:1fr;padding:48px 22px 30px;gap:0}
+ .hero h1{font-size:clamp(43px,11vw,62px)}
+ .hero-art{min-height:250px}
+ .stats{margin:12px 14px 25px;padding:16px 10px;gap:4px}
+ .stats div{padding:5px 8px}
+ .stats span{font-size:9px}
+ .stats b{font-size:19px}
+ .section{padding:48px 18px}
+ .section-head{align-items:flex-start;flex-direction:column}
+ .shop-tools{width:100%;min-width:0}
+ .filters{justify-content:flex-start}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .product{padding:18px;min-height:250px}
+ .product h3{font-size:15px}
+ .product p{font-size:11px}
+ .product-bottom{align-items:flex-start;flex-direction:column}
+ .price{font-size:17px}
+ .buy-btn{width:100%}
+ .callout{margin:10px 14px 35px;padding:32px 24px}
+ .page-section{padding:50px 18px}
+ .payment-layout{grid-template-columns:1fr}
+ .profile-card{flex-wrap:wrap}
+ .admin-section{margin:18px 10px 50px;padding:20px 12px;border-radius:20px}
+ .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .admin-stat{padding:15px;min-height:95px}
+ .admin-stat b{font-size:22px}
+ .admin-block{padding:15px;margin-top:22px}
+ .admin-grid{grid-template-columns:1fr}
+ .admin-section>.section-head h2{font-size:29px}
+ footer{padding:28px 18px;flex-direction:column;align-items:flex-start}
+ .support-float{right:12px;bottom:12px}
+}
+@media(max-width:430px){
+ .product-grid{grid-template-columns:1fr}
+ .product{min-height:0}
+ .product-bottom{flex-direction:row;align-items:center}
+ .hero-actions{flex-wrap:wrap}
+ .hero-actions .btn{flex:1}
+ .account #wallet-label{font-size:9px;padding:9px}
+ .account .btn{padding:9px 11px}
+ .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-search{width:100%}
+ .admin-section .section-head{gap:12px}
+ .support-float b{font-size:10px}
+}
