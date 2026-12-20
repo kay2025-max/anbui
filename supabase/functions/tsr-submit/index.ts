@@ -83,13 +83,21 @@ Deno.serve(async (req: Request) => {
       if (!Number.isSafeInteger(receiveAmount) || receiveAmount <= 0) {
         return json({ request_id: requestId, status: "pending", message: "TSR đã phản hồi; đang chờ callback xác nhận số tiền thực nhận." }, 202);
       }
-      const { error } = await admin.rpc("process_tsr_card_result", {
+      const { data: processed, error } = await admin.rpc("process_tsr_card_result", {
         p_request_id: requestId, p_card_fingerprint: cardFingerprint, p_status: providerStatus, p_credit_amount: receiveAmount,
         p_provider_trans_id: provider.trans_id == null ? null : String(provider.trans_id),
         p_message: String(provider.message || "").slice(0, 240),
       });
       if (error) throw error;
-      return json({ request_id: requestId, status: "success", credited: true, amount: receiveAmount, message: "Thẻ hợp lệ, ví đã được cập nhật." });
+      if (processed === true) {
+        return json({ request_id: requestId, status: "success", credited: true, amount: receiveAmount, message: "Thẻ hợp lệ, ví đã được cập nhật." });
+      }
+      const { data: saved } = await admin.from("tsr_card_requests").select("status,credited_amount").eq("request_id", requestId).maybeSingle();
+      if (saved?.status === "success") {
+        return json({ request_id: requestId, status: "success", credited: true, amount: saved.credited_amount, message: "Thẻ đã được xác nhận, ví đã được cập nhật." });
+      }
+      if (saved?.status === "failed") return json({ request_id: requestId, status: "failed", message: "TSR từ chối giao dịch." });
+      return json({ request_id: requestId, status: "pending", message: "Đang chờ callback xác nhận từ TSR." }, 202);
     }
     if ([3, 4].includes(providerStatus)) {
       await admin.rpc("process_tsr_card_result", {
