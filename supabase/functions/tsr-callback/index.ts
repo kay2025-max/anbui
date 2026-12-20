@@ -46,6 +46,8 @@ Deno.serve(async (req: Request) => {
     if (fields.partner_id && fields.partner_id !== partnerId) return json({ error: "Invalid partner" }, 401);
 
     const requestId = fields.request_id || "";
+    const fingerprintBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code + ":" + serial)));
+    const cardFingerprint = Array.from(fingerprintBytes).map((b) => b.toString(16).padStart(2, "0")).join("");
     const status = Number(fields.status);
     if (!requestId || ![1, 2, 3, 4, 99].includes(status)) return json({ error: "Invalid callback data" }, 400);
 
@@ -59,6 +61,7 @@ Deno.serve(async (req: Request) => {
     const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
     const { data, error } = await supabase.rpc("process_tsr_card_result", {
       p_request_id: requestId,
+      p_card_fingerprint: cardFingerprint,
       p_status: status,
       p_credit_amount: creditAmount,
       p_provider_trans_id: fields.trans_id || null,
