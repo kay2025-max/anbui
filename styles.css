@@ -160,3 +160,27 @@ input:focus,select:focus,textarea:focus{border-color:#8b7cff!important;box-shado
  .support-float-icon{width:34px;height:34px}
 }
 @media(max-width:420px){.support-float b{font-size:10px}.support-float small{font-size:8px}}
+
+/* Admin control center */
+.admin-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:22px 0 32px}
+.admin-stat{padding:18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#192740,#101827)}
+.admin-stat span{display:block;color:var(--muted);font-size:10px;line-height:1.5}
+.admin-stat b{display:block;margin-top:9px;color:var(--cyan);font-size:22px;overflow-wrap:anywhere}
+.admin-block{margin:32px 0}
+.admin-block h3{margin:8px 0;font-size:21px}
+.admin-table-wrap{width:100%;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#101827}
+.admin-table{width:100%;border-collapse:collapse;min-width:760px;text-align:left;font-size:11px}
+.admin-table th,.admin-table td{padding:13px 14px;border-bottom:1px solid #ffffff12;vertical-align:middle}
+.admin-table th{color:#aebbd2;background:#17243a;font-size:10px;white-space:nowrap}
+.admin-table td{color:#e5ebf8}
+.admin-table tr:last-child td{border-bottom:0}
+.admin-table .btn{padding:8px 10px;font-size:10px;margin:2px}
+.admin-status-select{max-width:145px;padding:8px;background:#0b1220;border:1px solid var(--line);border-radius:8px;color:#fff;font:10px 'Be Vietnam Pro',sans-serif}
+.admin-search{width:min(100%,300px);padding:11px 13px;background:#0b1220;border:1px solid var(--line);border-radius:9px;color:#fff;font:11px 'Be Vietnam Pro',sans-serif}
+.admin-role{display:inline-block;padding:5px 8px;border-radius:20px;background:#8172ff22;color:#b7adff}
+.admin-empty{padding:20px}
+.admin-grid textarea{display:block;width:100%;margin-top:8px;padding:12px;background:#0b1220;border:1px solid var(--line);border-radius:8px;color:white;font:12px 'Be Vietnam Pro',sans-serif;resize:vertical}
+.admin-grid select{display:block;width:100%;margin-top:8px;padding:12px;background:#0b1220;border:1px solid var(--line);border-radius:8px;color:white;font:12px 'Be Vietnam Pro',sans-serif}
+.admin-section .section-head{align-items:center}
+@media(max-width:900px){.admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-section .section-head{align-items:flex-start}.admin-search{width:100%}}
