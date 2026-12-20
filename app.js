@@ -114,7 +114,9 @@ $("google-auth").addEventListener("click",async()=>{if(!supabase)return notice("
 $("deposit-form").addEventListener("submit",async e=>{
   e.preventDefault();if(!currentUser){openAuth();return;}
   const amount=Number($("deposit-amount").value);if(!Number.isSafeInteger(amount)||amount<10000)return notice("deposit-result","Số tiền nạp tối thiểu là 10.000đ.");
+  const button=$("deposit-form").querySelector("button[type=submit]");const original=button.textContent;button.disabled=true;button.textContent="Đang tạo mã...";
   const {data,error}=await supabase.rpc("create_deposit_request",{p_amount:amount});
+  button.disabled=false;button.textContent=original;
   if(error)return notice("deposit-result",error.message);
   const d=Array.isArray(data)?data[0]:data;
   notice("deposit-result","Đã tạo yêu cầu nạp "+money(amount)+". Mã chuyển khoản: "+d.deposit_code); $("payment-instructions").innerHTML="<b>Số tiền:</b> "+money(amount)+"<br><b>Nội dung chuyển khoản:</b> "+escapeHtml(d.deposit_code)+"<br><small>Chỉ cộng tiền sau khi webhook ngân hàng xác minh.</small>";
