@@ -1,0 +1,38 @@
+# ANBUI Roblox Store — triển khai
+
+## Hiện trạng
+Frontend HTML/CSS/JS sử dụng Supabase Auth + Database. Các chức năng ví, tạo yêu cầu nạp và đặt đơn cần Supabase. Chưa có nhà cung cấp webhook ngân hàng nào được cấu hình, vì vậy không được quảng cáo nạp tự động cho tới khi hoàn tất phần tích hợp bên dưới.
+
+## 1. Tạo Supabase
+1. Tạo project tại https://supabase.com/.
+2. Vào SQL Editor, chạy toàn bộ `supabase/schema.sql`.
+3. Tạo bản sao `config.example.js` tên `config.js`; điền Project URL và publishable/anon key.
+4. Không bao giờ đưa service_role key hoặc BANK_WEBHOOK_SECRET vào `config.js`, HTML, hoặc GitHub.
+5. Authentication → URL Configuration: thêm URL website vào Site URL và Redirect URLs.
+6. Authentication → Providers: bật Email và Google. Cấu hình Google OAuth Client ID/Secret trong Supabase theo hướng dẫn Supabase; thêm callback URL Supabase vào Google Cloud Console.
+7. Tạo tài khoản shop của bạn, sau đó chạy SQL: `update public.profiles set role='admin' where email='EMAIL_CUA_BAN';`.
+
+## 2. Nạp ngân hàng tự động
+1. Chọn nhà cung cấp có webhook chuyển khoản (ví dụ SePay) và tạo webhook trỏ tới:
+   `https://PROJECT_REF.supabase.co/functions/v1/bank-webhook`.
+2. Deploy Edge Function `bank-webhook`.
+3. Đặt secrets trong Supabase Edge Functions: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BANK_WEBHOOK_SECRET`.
+4. Cấu hình nhà cung cấp gửi mã HTTP Authorization Bearer đúng secret. Kiểm tra và điều chỉnh phần ánh xạ payload trong function theo tài liệu webhook chính thức của nhà cung cấp.
+5. Chỉ bật nhận tiền thật sau khi kiểm thử giao dịch trùng lặp, sai số tiền, sai nội dung và webhook giả mạo. Với nhà cung cấp dùng chữ ký HMAC thay vì bearer token, thay logic xác thực bằng xác minh chữ ký theo tài liệu của họ.
+
+## 3. Hosting
+Có thể deploy static site lên hosting hỗ trợ HTML/JS (ví dụ Cloudflare Pages, Netlify hoặc hosting riêng). Đặt thư mục gốc là repository root. Tạo file `config.js` bằng biến môi trường/build step của hosting; không commit key bí mật. Nếu host không hỗ trợ file runtime config, thêm bước build để sinh config.js từ biến môi trường public.
+
+## 4. Những việc còn cần cấu hình trước khi mở shop
+- Thông tin thật về sản phẩm, gói Robux, dịch vụ cày thuê và giá.
+- Nhà cung cấp webhook ngân hàng + payload chính thức.
+- Tài khoản Google OAuth và URL tên miền.
+- Quy trình xử lý đơn, hoàn tiền và hỗ trợ khách hàng.
+- Trang admin hoàn chỉnh (quản lý sản phẩm/đơn/nạp) sẽ là bước tiếp theo; hiện tại phân quyền dữ liệu và cơ chế tạo đơn/nạp đã được dựng ở backend.
+
+## 5. An toàn vận hành
+- Không yêu cầu hoặc lưu mật khẩu Roblox của khách.
+- Không dùng LocalStorage để lưu phiên đăng nhập hay số dư; Supabase Auth quản lý phiên.
+- Không sửa số dư trực tiếp từ trình duyệt.
+- Gán quyền admin bằng SQL an toàn, không cho phép khách tự đổi role.
+- Không xem giao diện demo là bằng chứng thanh toán thật.
