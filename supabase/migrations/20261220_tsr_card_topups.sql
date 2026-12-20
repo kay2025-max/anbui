@@ -3,6 +3,7 @@ create table if not exists public.tsr_card_requests (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
   request_id text not null unique,
+  card_fingerprint text not null unique,
   telco text not null,
   declared_amount bigint not null check (declared_amount > 0),
   credited_amount bigint,
@@ -20,6 +21,7 @@ create policy "Users view own TSR card requests" on public.tsr_card_requests
 
 create or replace function public.process_tsr_card_result(
   p_request_id text,
+  p_card_fingerprint text,
   p_status integer,
   p_credit_amount bigint default 0,
   p_provider_trans_id text default null,
@@ -29,9 +31,9 @@ language plpgsql security definer set search_path = public
 as $$
 declare v_req public.tsr_card_requests%rowtype;
 begin
-  if p_request_id is null or p_status not in (1,2,3,4,99) then return false; end if;
+  if p_request_id is null or p_card_fingerprint is null or p_status not in (1,2,3,4,99) then return false; end if;
   select * into v_req from public.tsr_card_requests where request_id = p_request_id for update;
-  if not found then return false; end if;
+  if not found or v_req.card_fingerprint <> p_card_fingerprint then return false; end if;
   if v_req.status <> 'pending' then return false; end if;
   if p_status = 99 then return false; end if;
 
@@ -61,5 +63,5 @@ begin
   return true;
 end;
 $$;
-revoke all on function public.process_tsr_card_result(text,integer,bigint,text,text) from public, anon, authenticated;
-grant execute on function public.process_tsr_card_result(text,integer,bigint,text,text) to service_role;
+revoke all on function public.process_tsr_card_result(text,text,integer,bigint,text,text) from public, anon, authenticated;
+grant execute on function public.process_tsr_card_result(text,text,integer,bigint,text,text) to service_role;
