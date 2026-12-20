@@ -498,3 +498,7 @@ footer{margin-top:40px;padding:35px max(calc((100% - 1216px)/2),24px);border-top
 .hero-visual .hero-visual-shade:before{right:19%;top:20%;width:145px;height:145px}
 .hero-visual .hero-visual-shade:after{right:7%;top:48%;width:78px;height:78px;border-radius:18px;opacity:.8}
 @media(max-width:650px){.hero-visual .hero-visual-shade:before{right:18%;top:16%;width:105px;height:105px}.hero-visual .hero-visual-shade:after{right:5%;top:42%;width:62px;height:62px}}
+
+/* Profile avatar upload + QR payment review */
+.profile-avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}.profile-avatar-wrap img{width:76px!important;height:76px!important;border-radius:22px!important;object-fit:cover;border:2px solid #8b7cff}.avatar-upload-btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border:1px solid #8172ff66;border-radius:8px;background:#8172ff18;color:#d9d4ff;font-size:9px;font-weight:700;cursor:pointer;white-space:nowrap}.avatar-upload-btn:hover{background:#8172ff35}.admin-table input.admin-search{min-width:175px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#0b1220;color:white;font:10px 'Be Vietnam Pro',sans-serif}.admin-table td{vertical-align:middle}
+@media(max-width:700px){.profile-avatar-wrap{align-items:flex-start}.profile-card{grid-template-columns:1fr 1fr}.profile-info{min-width:0}}
