@@ -34,3 +34,6 @@ body{background:radial-gradient(ellipse at 50% -18%,#27365b 0,transparent 45%),v
 .profile-card img{width:68px;height:68px;border-radius:20px;object-fit:cover}.profile-balance{padding:15px;border:1px solid var(--line);border-radius:12px}.profile-balance span{display:block;color:var(--muted);font-size:11px}.profile-balance b{color:var(--cyan);font-size:18px}
 .main-nav a.active{color:white;background:#8172ff24;border-radius:9px;padding:9px}
 @media(max-width:700px){.payment-layout{grid-template-columns:1fr}.page-section{margin:0 18px;padding:40px 0}.profile-card{grid-template-columns:55px 1fr}.profile-balance{grid-column:1/-1}}
+
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.admin-grid h3{margin:0 0 18px}.admin-grid .panel{padding:24px}.admin-section{max-width:1132px}
+@media(max-width:700px){.admin-grid{grid-template-columns:1fr}}
