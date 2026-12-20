@@ -102,3 +102,61 @@ body{background:radial-gradient(ellipse at 50% -18%,#27365b 0,transparent 45%),v
 .page-section{max-width:1180px;padding-left:24px;padding-right:24px}
 @media(max-width:850px){.category-strip{padding:0 18px}.category-chip-wallet{margin-left:0}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.announcement-bar{flex-wrap:wrap;gap:5px}.announcement-note{width:100%}.category-strip{margin-top:12px}.hero{padding-top:35px}.section{padding-left:0;padding-right:0}.product-grid{grid-template-columns:1fr}.section-head{gap:12px}.shop-tools{min-width:0}}
+
+
+/* ANBUI storefront visual upgrade + customer support */
+:root{--accent:#8b7cff;--accent2:#55e4ec}
+body{background:radial-gradient(ellipse at 8% 12%,#342b7030,transparent 30%),radial-gradient(ellipse at 90% 28%,#17607825,transparent 27%),#080c17}
+.announcement-bar{min-height:38px;font-size:10px;letter-spacing:.1em}
+.topbar{min-height:82px;box-shadow:0 12px 36px #0003}
+.brand{font-size:14px}.brand-mark{width:42px;height:42px;border-radius:14px;font-size:25px}
+.main-nav a{font-size:12px;padding:12px 14px}
+.account #wallet-label{padding:9px 12px;border:1px solid #5ee7f533;border-radius:10px;background:#5ee7f50b;color:#7feaf0}
+.hero{min-height:455px;padding-top:58px}
+.hero-copy{max-width:650px}
+.hero h1{font-size:clamp(48px,6vw,76px);line-height:1.06}
+.hero-copy>p{font-size:15px;line-height:1.9}
+.hero-art{min-height:330px}
+.game-card{width:300px;height:175px;border-radius:25px;box-shadow:0 28px 90px #0009,0 0 55px #8172ff24}
+.game-icon{width:82px;height:82px}
+.stats{max-width:1180px;border-radius:18px;padding:24px 32px;background:linear-gradient(110deg,#141f35,#111827);box-shadow:0 18px 50px #0003}
+.stats b{font-size:24px}
+.section{padding-top:48px;padding-bottom:75px}
+.section-head h2{font-size:clamp(28px,3.3vw,38px)}
+.product-grid{gap:20px}
+.product{min-height:245px;padding:24px;background:linear-gradient(145deg,#18253c,#101827 78%);border-color:#344765}
+.product h3{font-size:17px}
+.product p{font-size:12px;line-height:1.8}
+.product-icon{width:54px;height:54px;font-size:23px}
+.buy-btn{padding:11px 16px}
+.callout{padding:54px 60px;min-height:225px}
+.page-section{padding-top:70px;padding-bottom:90px}
+.deposit-section>div:first-child{margin-bottom:22px}
+.deposit-section>div:first-child h2{font-size:clamp(28px,3vw,38px)}
+.payment-layout{gap:24px}
+.payment-qr{background:linear-gradient(145deg,#17253c,#101827)}
+.qr-missing{width:min(100%,300px);min-height:245px;margin:20px auto;padding:28px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;border:1px dashed #8290bd88;border-radius:18px;background:repeating-linear-gradient(135deg,#18233a,#18233a 12px,#141e32 12px,#141e32 24px)}
+.qr-missing-icon{width:66px;height:66px;display:grid;place-items:center;border:2px solid #8b7cff;border-radius:15px;color:#a99fff;font-size:20px;font-weight:900;letter-spacing:.08em}
+.qr-missing b{font-size:13px;color:#f4f6ff}
+.qr-missing small{max-width:220px;color:var(--muted);font-size:11px;line-height:1.7}
+.footer-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.footer-links a:hover,footer>a:hover{color:var(--cyan)}
+.support-float{position:fixed;right:22px;bottom:22px;z-index:25;display:flex;align-items:center;gap:11px;padding:12px 17px 12px 12px;border:1px solid #a9a0ff77;border-radius:16px;background:linear-gradient(120deg,#5548c9,#176a85);box-shadow:0 14px 40px #0008;color:#fff;transition:transform .2s,box-shadow .2s}
+.support-float:hover{transform:translateY(-4px);box-shadow:0 18px 48px #0009}
+.support-float-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:11px;background:#fff;color:#3156b9;font-size:24px;font-weight:900;font-family:Arial,sans-serif}
+.support-float b,.support-float small{display:block}
+.support-float b{font-size:11px}.support-float small{margin-top:3px;font-size:9px;color:#e1e8ff}
+.profile-card,.panel,.orders-list{box-shadow:0 18px 55px #0003}
+input:focus,select:focus,textarea:focus{border-color:#8b7cff!important;box-shadow:0 0 0 3px #8b7cff22}
+@media(max-width:760px){
+ .hero{min-height:0;padding-top:42px;padding-bottom:30px}
+ .hero h1{font-size:clamp(42px,12vw,58px)}
+ .hero-art{min-height:230px}
+ .stats{margin-left:16px;margin-right:16px;padding:17px 12px}
+ .stats div{padding-left:9px}
+ .stats b{font-size:18px}
+ .callout{padding:30px 24px}
+ .support-float{right:12px;bottom:12px;padding:10px 12px 10px 10px}
+ .support-float-icon{width:34px;height:34px}
+}
+@media(max-width:420px){.support-float b{font-size:10px}.support-float small{font-size:8px}}
