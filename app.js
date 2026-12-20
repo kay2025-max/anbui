@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_");
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let currentUser = null, products = [], authMode = "signin", selectedFilter = "all", searchTerm = "", currentRole = "customer";
+let currentOrderBasePrice=0, appliedCouponCode="";
 
 const money = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
 const toast = (message) => { $("toast").textContent = message; $("toast").classList.remove("hidden"); setTimeout(()=>$("toast").classList.add("hidden"),3500); };
@@ -124,11 +125,13 @@ document.addEventListener("click",e=>{
   const close=e.target.closest("[data-close]");if(close){hideModal("auth-modal");hideModal("order-modal");}
   const filter=e.target.closest("[data-filter]");if(filter){selectedFilter=filter.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===filter));renderProducts();}
   const jump=e.target.closest("[data-jump-filter]");if(jump){selectedFilter=jump.dataset.jumpFilter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.filter===selectedFilter));renderProducts();}
-  const buy=e.target.closest("[data-buy]");if(buy){const p=products.find(x=>x.id===buy.dataset.buy);if(!p)return;$("order-product-id").value=p.id;$("order-title").textContent=p.name;$("order-price").textContent="Thanh toán: "+money(p.price);$("order-note-label").classList.toggle("hidden",p.category!=="service");showModal("order-modal");}
+  const buy=e.target.closest("[data-buy]");if(buy){const p=products.find(x=>x.id===buy.dataset.buy);if(!p)return;$("order-product-id").value=p.id;$("order-title").textContent=p.name;currentOrderBasePrice=Number(p.price);appliedCouponCode="";$("order-coupon-code").value="";$("order-coupon-result").textContent="";$("order-coupon-result").classList.add("hidden");$("order-price").textContent=money(p.price);$("order-total").textContent=money(p.price);$("order-discount").textContent=money(0);$("order-note-label").classList.toggle("hidden",p.category!=="service");showModal("order-modal");}
 });
+$("apply-coupon")?.addEventListener("click",async()=>{if(!currentUser){hideModal("order-modal");openAuth();return;}const code=$("order-coupon-code").value.trim().toUpperCase();if(!code)return notice("order-coupon-result","Nhập mã giảm giá trước.");const {data,error}=await supabase.rpc("preview_coupon",{p_code:code,p_product_price:currentOrderBasePrice});if(error)return notice("order-coupon-result",error.message);const row=Array.isArray(data)?data[0]:data;if(!row)return notice("order-coupon-result","Không xác thực được mã.");appliedCouponCode=code;$("order-discount").textContent="-"+money(row.discount_amount);$("order-total").textContent=money(row.final_amount);notice("order-coupon-result","Áp dụng thành công! Tiết kiệm "+money(row.discount_amount)+".");});
+$("order-coupon-code")?.addEventListener("input",()=>{appliedCouponCode="";$("order-discount").textContent=money(0);$("order-total").textContent=money(currentOrderBasePrice);$("order-coupon-result").classList.add("hidden");});
 $("order-form").addEventListener("submit",async e=>{
   e.preventDefault();if(!currentUser){hideModal("order-modal");openAuth();return;}
-  const {data,error}=await supabase.rpc("place_order",{p_product_id:$("order-product-id").value,p_roblox_username:$("roblox-username").value.trim(),p_note:$("order-note").value.trim()});
+  const {data,error}=await supabase.rpc("place_order",{p_product_id:$("order-product-id").value,p_roblox_username:$("roblox-username").value.trim(),p_note:$("order-note").value.trim(),p_coupon_code:appliedCouponCode||null});
   if(error)return notice("order-message",error.message);
   notice("order-message","Đặt hàng thành công! Mã đơn: "+data);await loadWallet();await loadOrders();
 });
@@ -141,7 +144,34 @@ if(supabase){
 loadProducts();
 
 
-let adminUsersCache=[], adminOrdersCache=[], adminProductsCache=[];
+let adminUsersCache=[], adminOrdersCache=[], adminProductsCache=[], adminCouponsCache=[];
+
+async function loadAdminCoupons(){
+ const host=$("admin-coupons");if(!host||!supabase||currentRole!=="admin")return;
+ host.innerHTML='<p class="muted">Đang tải mã giảm giá…</p>';
+ const {data,error}=await supabase.from("coupons").select("id,code,discount_type,discount_value,min_order,max_discount,usage_limit,used_count,expires_at,active").order("created_at",{ascending:false});
+ if(error){host.innerHTML='<p class="notice">Không tải được mã giảm giá: '+escapeHtml(error.message)+'</p>';return;}
+ adminCouponsCache=data||[];
+ host.innerHTML=adminCouponsCache.length?'<table class="admin-table"><thead><tr><th>Mã</th><th>Ưu đãi</th><th>Lượt dùng</th><th>Hạn dùng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>'+adminCouponsCache.map(c=>'<tr><td><b>'+escapeHtml(c.code)+'</b></td><td>'+(c.discount_type==="percent"?c.discount_value+"%":money(c.discount_value))+'<br><small>Tối thiểu '+money(c.min_order)+'</small></td><td>'+c.used_count+'/'+(c.usage_limit??"∞")+'</td><td>'+(c.expires_at?new Date(c.expires_at).toLocaleString("vi-VN"):"Không giới hạn")+'</td><td>'+(c.active?'<span class="admin-role">Đang bật</span>':'<span class="muted">Đã tắt</span>')+'</td><td><button class="btn btn-outline" data-coupon-toggle="'+c.id+'">'+(c.active?"Tắt":"Bật")+'</button> <button class="btn btn-danger" data-coupon-delete="'+c.id+'">Xóa</button></td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có mã giảm giá.</p>';
+}
+$("admin-coupon-form")?.addEventListener("submit",async e=>{
+ e.preventDefault();if(currentRole!=="admin")return notice("admin-coupon-result","Không có quyền quản trị.");
+ const type=$("coupon-type").value,value=Number($("coupon-value").value),min=Number($("coupon-min").value||0),limit=$("coupon-limit").value?Number($("coupon-limit").value):null,max=$("coupon-max").value?Number($("coupon-max").value):null,expiry=$("coupon-expiry").value;
+ if(!Number.isSafeInteger(value)||value<1||(type==="percent"&&value>100)||!Number.isSafeInteger(min)||min<0)return notice("admin-coupon-result","Giá trị mã giảm giá không hợp lệ.");
+ const payload={code:$("coupon-code").value.trim().toUpperCase(),discount_type:type,discount_value:value,min_order:min,usage_limit:limit,max_discount:max,expires_at:expiry?new Date(expiry).toISOString():null,active:true};
+ const {error}=await supabase.from("coupons").insert(payload);
+ if(error)return notice("admin-coupon-result","Không tạo được mã: "+error.message);
+ notice("admin-coupon-result","Đã tạo mã "+payload.code+".");e.currentTarget.reset();await loadAdminCoupons();
+});
+$("admin-coupons")?.addEventListener("click",async e=>{
+ const toggle=e.target.closest("[data-coupon-toggle]"),del=e.target.closest("[data-coupon-delete]");if(!toggle&&!del)return;
+ const id=(toggle||del).dataset.couponToggle||(toggle||del).dataset.couponDelete;
+ const c=adminCouponsCache.find(x=>x.id===id);if(!c)return;
+ if(del&&!confirm("Xóa mã "+c.code+"?"))return;
+ const result=toggle?await supabase.from("coupons").update({active:!c.active}).eq("id",c.id):await supabase.from("coupons").delete().eq("id",c.id);
+ if(result.error){toast("Không cập nhật được mã: "+result.error.message);return;}toast(toggle?(c.active?"Đã tắt mã giảm giá.":"Đã bật mã giảm giá."):"Đã xóa mã giảm giá.");await loadAdminCoupons();
+});
+
 function renderAdminProducts(){
  const host=$("admin-products"); if(!host)return;
  host.innerHTML=adminProductsCache.length?'<table class="admin-table"><thead><tr><th>Ảnh</th><th>Sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>'+adminProductsCache.map(p=>'<tr><td>'+(p.image_url?'<img class="admin-product-thumb" src="'+escapeHtml(p.image_url)+'" alt="" loading="lazy">':'<span class="admin-product-thumb admin-product-thumb-empty">A</span>')+'</td><td><b>'+escapeHtml(p.name)+'</b><br><small>'+escapeHtml(p.description||"")+'</small></td><td>'+escapeHtml(p.category)+'</td><td>'+money(p.price)+'</td><td>'+(p.active?'<span class="admin-role">Đang bán</span>':'<span class="muted">Đã ẩn</span>')+'</td><td><button type="button" class="btn btn-outline" data-edit-product="'+p.id+'">Sửa</button><button type="button" class="btn btn-outline" data-toggle-product="'+p.id+'">'+(p.active?'Ẩn':'Hiện')+'</button><button type="button" class="btn btn-danger" data-delete-product="'+p.id+'">Xóa</button></td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có sản phẩm. Hãy thêm sản phẩm đầu tiên.</p>';
@@ -181,6 +211,7 @@ async function loadAdminDashboard(){
  $("admin-all-orders").innerHTML='<p class="muted">Đang tải đơn hàng…</p>';
  $("admin-users").innerHTML='<p class="muted">Đang tải tài khoản…</p>';
  await loadAdminProducts();
+ await loadAdminCoupons();
  const [usersRes,ordersRes,depositsRes]=await Promise.all([
   supabase.from("profiles").select("id,email,display_name,role,wallet_balance,created_at").order("created_at",{ascending:false}).limit(500),
   supabase.from("orders").select("id,user_id,product_name,amount,status,created_at,roblox_username,category,profiles(email)").order("created_at",{ascending:false}).limit(500),
