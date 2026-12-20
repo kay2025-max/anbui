@@ -478,3 +478,23 @@ footer{margin-top:40px;padding:35px max(calc((100% - 1216px)/2),24px);border-top
 @media(max-width:760px){.admin-subnav{top:112px;margin-bottom:20px}.admin-subnav a{padding:9px 11px}}
 
 .product-image-wrap.image-missing:after{content:"ANBUI · ROBLOX";position:absolute;inset:0;display:grid;place-items:center;color:#dce6ff;font-size:11px;font-weight:900;letter-spacing:.2em;background:radial-gradient(circle at 50% 35%,#6557b9,#1a2342 60%,#101827)}
+
+
+/* ANBUI ORIGINAL HERO BANNER — CSS artwork, no third-party image dependency */
+.hero-visual{
+ background-color:#111b39;
+ background-image:radial-gradient(ellipse at 78% 22%,#8c7cff66 0,transparent 27%),radial-gradient(ellipse at 24% 78%,#16c9c766 0,transparent 30%),linear-gradient(125deg,#0b1227 0%,#18254b 48%,#101c35 100%);
+}
+.hero-visual:before{
+ content:"";position:absolute;inset:0;opacity:.78;
+ background:radial-gradient(ellipse at 70% 38%,#9d8dff22,transparent 30%),linear-gradient(30deg,transparent 48%,#a9b8ff18 49%,#a9b8ff18 50%,transparent 51%) 0 0/46px 46px,linear-gradient(150deg,transparent 48%,#a9b8ff12 49%,#a9b8ff12 50%,transparent 51%) 0 0/46px 46px;
+ mask-image:linear-gradient(90deg,transparent,#000 35%,#000);
+}
+.hero-visual-shade{z-index:1;background:radial-gradient(circle at 70% 35%,#8c7cff20,transparent 42%)}
+.hero-visual:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(0deg,#080c17ed 0%,transparent 68%),linear-gradient(90deg,#080c1766,transparent 72%)}
+.hero-visual-caption{z-index:3}
+.hero-visual-caption:before{content:"";position:absolute;z-index:-1;left:-22px;right:-24px;top:-20px;bottom:-18px;border-left:2px solid #7fe8e7aa;background:linear-gradient(90deg,#080c1788,transparent);filter:drop-shadow(0 0 20px #62e8e355)}
+.hero-visual .hero-visual-shade:before,.hero-visual .hero-visual-shade:after{content:"";position:absolute;display:block;width:112px;height:112px;border:1px solid #c6c0ff55;border-radius:24px;background:linear-gradient(145deg,#8e80ff55,#43d5d055);box-shadow:inset 0 1px 0 #ffffff55,0 22px 55px #0007,0 0 55px #7b70ff30;transform:rotate(28deg) skew(-8deg,-8deg)}
+.hero-visual .hero-visual-shade:before{right:19%;top:20%;width:145px;height:145px}
+.hero-visual .hero-visual-shade:after{right:7%;top:48%;width:78px;height:78px;border-radius:18px;opacity:.8}
+@media(max-width:650px){.hero-visual .hero-visual-shade:before{right:18%;top:16%;width:105px;height:105px}.hero-visual .hero-visual-shade:after{right:5%;top:42%;width:62px;height:62px}}
