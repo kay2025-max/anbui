@@ -46,9 +46,11 @@ Deno.serve(async (req: Request) => {
     if (!/^\d{8,24}$/.test(code) || !/^\d{8,24}$/.test(serial)) return json({ error: "Mã thẻ hoặc serial không hợp lệ." }, 400);
 
     const requestId = "ABTSR" + crypto.randomUUID().replaceAll("-", "").toUpperCase();
+    const fingerprintBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code + ":" + serial)));
+    const cardFingerprint = Array.from(fingerprintBytes).map((b) => b.toString(16).padStart(2, "0")).join("");
     const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
     const { error: insertError } = await admin.from("tsr_card_requests").insert({
-      user_id: user.id, request_id: requestId, telco, declared_amount: amount, status: "pending",
+      user_id: user.id, request_id: requestId, card_fingerprint: cardFingerprint, telco, declared_amount: amount, status: "pending",
     });
     if (insertError) throw insertError;
 
@@ -82,7 +84,7 @@ Deno.serve(async (req: Request) => {
         return json({ request_id: requestId, status: "pending", message: "TSR đã phản hồi; đang chờ callback xác nhận số tiền thực nhận." }, 202);
       }
       const { error } = await admin.rpc("process_tsr_card_result", {
-        p_request_id: requestId, p_status: providerStatus, p_credit_amount: receiveAmount,
+        p_request_id: requestId, p_card_fingerprint: cardFingerprint, p_status: providerStatus, p_credit_amount: receiveAmount,
         p_provider_trans_id: provider.trans_id == null ? null : String(provider.trans_id),
         p_message: String(provider.message || "").slice(0, 240),
       });
@@ -91,7 +93,7 @@ Deno.serve(async (req: Request) => {
     }
     if ([3, 4].includes(providerStatus)) {
       await admin.rpc("process_tsr_card_result", {
-        p_request_id: requestId, p_status: providerStatus, p_credit_amount: 0,
+        p_request_id: requestId, p_card_fingerprint: cardFingerprint, p_status: providerStatus, p_credit_amount: 0,
         p_provider_trans_id: provider.trans_id == null ? null : String(provider.trans_id),
         p_message: String(provider.message || "").slice(0, 240),
       });
