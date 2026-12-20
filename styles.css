@@ -184,3 +184,16 @@ input:focus,select:focus,textarea:focus{border-color:#8b7cff!important;box-shado
 .admin-section .section-head{align-items:center}
 @media(max-width:900px){.admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-section .section-head{align-items:flex-start}.admin-search{width:100%}}
+
+/* ZaloPay QR and admin product manager */
+.payment-qr-image{width:min(100%,310px);margin:18px auto 14px;padding:12px;border:1px solid #ffffff24;border-radius:18px;background:#fff;box-shadow:0 14px 38px #0005}
+.payment-qr-image img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:8px}
+.qr-caption{display:block;margin-top:9px;color:#1a2234;text-align:center;font-size:11px;font-weight:800}
+.admin-product-active{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;margin:12px 0}
+.admin-product-active input{width:17px;height:17px;margin:0}
+.admin-product-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-danger{background:#a83b54!important;color:white!important;border:1px solid #d75a72!important}
+#admin-products{min-width:0}
+#admin-products .admin-table{min-width:650px}
+#admin-products small{color:var(--muted);display:inline-block;max-width:300px;white-space:normal;line-height:1.5}
+@media(max-width:760px){.payment-qr-image{max-width:270px}}
