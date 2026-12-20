@@ -549,3 +549,10 @@ body{background:radial-gradient(ellipse at 50% -22%,#27365b 0,transparent 43%),#
 .deliver-account-form input{width:100%;min-width:150px;padding:9px;background:#0b1220;border:1px solid var(--line);border-radius:8px;color:white;font:11px 'Be Vietnam Pro',sans-serif}
 .deliver-account-form .btn{padding:8px 10px}
 @media(max-width:650px){.product-image-wrap{height:155px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-order{flex-direction:column}.deliver-account-form{min-width:0}}
+
+.account-stock-panel{margin-top:22px}.account-stock-panel form{display:grid;gap:12px;max-width:680px}
+.account-stock-panel label{display:grid;gap:7px;font-size:12px;color:var(--muted)}
+.account-stock-panel select,.account-stock-panel textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b1220;color:#fff;font:12px 'Be Vietnam Pro',sans-serif}
+.stock-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}
+.stock-summary-card{display:grid;gap:6px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#ffffff05}
+.stock-summary-card span{color:#70e6b5;font-weight:700;font-size:13px}.stock-summary-card small{color:var(--muted)}
