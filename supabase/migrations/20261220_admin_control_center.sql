@@ -5,17 +5,25 @@ alter table public.orders add column if not exists category text not null defaul
 update public.orders o set category=coalesce(p.category,'item')
 from public.products p where o.product_id=p.id and (o.category is null or o.category='item');
 
+create or replace function public.is_anbui_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path=public
+as $
+  select exists(select 1 from public.profiles where id=auth.uid() and role='admin');
+$;
+revoke all on function public.is_anbui_admin() from public, anon;
+grant execute on function public.is_anbui_admin() to authenticated;
+
 drop policy if exists "Admins can view all profiles" on public.profiles;
 create policy "Admins can view all profiles" on public.profiles
-for select to authenticated using (
-  exists(select 1 from public.profiles me where me.id=auth.uid() and me.role='admin')
-);
+for select to authenticated using (public.is_anbui_admin());
 
 drop policy if exists "Admins can view all orders" on public.orders;
 create policy "Admins can view all orders" on public.orders
-for select to authenticated using (
-  exists(select 1 from public.profiles me where me.id=auth.uid() and me.role='admin')
-);
+for select to authenticated using (public.is_anbui_admin());
 
 create or replace function public.admin_create_order(
   p_email text,
