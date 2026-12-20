@@ -526,13 +526,16 @@ body{background:radial-gradient(ellipse at 50% -22%,#27365b 0,transparent 43%),#
 .order-summary b{color:#f5f7ff}.order-summary .order-total{border-top:1px solid #ffffff18;margin-top:6px;padding-top:13px;color:white;font-weight:800}.order-summary .order-total b{color:var(--cyan);font-size:17px}
 @media(max-width:650px){.hero-showcase{margin:12px 14px 30px;border-radius:18px}.coupon-entry{grid-template-columns:1fr}.admin-block{padding:16px}.product-grid{grid-template-columns:1fr}}
 
-/* Larger product artwork and delivered Roblox account details */
-.product-grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px}
-.product-image-wrap{height:280px;border-radius:15px}
-.product-content{padding:22px 23px 21px}
-.product-content h3{font-size:18px;min-height:52px}
-.product-content p{font-size:12px;min-height:48px}
-.product .price{font-size:17px}
+/* Compact storefront product cards */
+.product-grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:15px}
+.product{min-height:0;padding:0;overflow:hidden}
+.product-image-wrap{height:165px;border-radius:12px 12px 0 0}
+.product-content{padding:14px 15px 14px}
+.product-content h3{font-size:14px;min-height:38px;margin:0 0 6px}
+.product-content p{font-size:10px;min-height:34px;line-height:1.55}
+.product-content .product-bottom{margin-top:9px;padding-top:10px}
+.product .price{font-size:14px}
+.product-image-tag{left:10px;top:10px;padding:5px 8px;font-size:8px}
 .customer-order{align-items:flex-start;gap:20px}
 .customer-order>div{min-width:0;flex:1}
 .customer-order small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
@@ -545,4 +548,4 @@ body{background:radial-gradient(ellipse at 50% -22%,#27365b 0,transparent 43%),#
 .deliver-account-form{min-width:190px;display:grid;gap:6px}
 .deliver-account-form input{width:100%;min-width:150px;padding:9px;background:#0b1220;border:1px solid var(--line);border-radius:8px;color:white;font:11px 'Be Vietnam Pro',sans-serif}
 .deliver-account-form .btn{padding:8px 10px}
-@media(max-width:650px){.product-image-wrap{height:250px}.product-grid{grid-template-columns:1fr}.customer-order{flex-direction:column}.deliver-account-form{min-width:0}}
+@media(max-width:650px){.product-image-wrap{height:155px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.customer-order{flex-direction:column}.deliver-account-form{min-width:0}}
