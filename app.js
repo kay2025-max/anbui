@@ -181,11 +181,22 @@ function renderAdminProducts(){
 function resetAdminProductForm(){
  $("admin-product-form")?.reset(); $("admin-product-id").value=""; $("admin-product-image").value=""; $("admin-product-image-preview").textContent="Xem trước ảnh sản phẩm"; $("admin-product-active").checked=true; $("admin-product-form-title").textContent="Thêm sản phẩm mới"; $("admin-product-result").classList.add("hidden");
 }
+async function loadAccountStock(){
+ const select=$("account-stock-product"),host=$("account-stock-summary");
+ if(!select||!host||!supabase||currentRole!=="admin")return;
+ const accounts=adminProductsCache.filter(p=>p.category==="account");
+ select.innerHTML=accounts.length?accounts.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join(""):'<option value="">Chưa có sản phẩm Acc Roblox</option>';
+ if(!accounts.length){host.innerHTML='<p class="muted">Hãy tạo sản phẩm thuộc danh mục Acc Roblox trước.</p>';return;}
+ const {data,error}=await supabase.from("account_inventory").select("product_id,status");
+ if(error){host.innerHTML='<p class="notice">Không tải được kho acc: '+escapeHtml(error.message)+'</p>';return;}
+ const counts={};(data||[]).forEach(x=>{counts[x.product_id]=counts[x.product_id]||{available:0,sold:0};counts[x.product_id][x.status]=(counts[x.product_id][x.status]||0)+1;});
+ host.innerHTML='<div class="stock-summary-grid">'+accounts.map(p=>'<div class="stock-summary-card"><b>'+escapeHtml(p.name)+'</b><span>Còn '+(counts[p.id]?.available||0)+' acc</span><small>Đã bán '+(counts[p.id]?.sold||0)+'</small></div>').join("")+'</div>';
+}
 async function loadAdminProducts(){
  const host=$("admin-products"); if(!host||!supabase||currentRole!=="admin")return;
  const {data,error}=await supabase.from("products").select("id,name,description,price,category,active,image_url,created_at").order("created_at",{ascending:false});
  if(error){host.innerHTML='<p class="notice">Không tải được sản phẩm: '+escapeHtml(error.message)+'</p>';return;}
- adminProductsCache=data||[];renderAdminProducts();
+ adminProductsCache=data||[];renderAdminProducts();await loadAccountStock();
 }
 
 const statusLabel={pending:"Chờ xử lý",processing:"Đang xử lý",completed:"Hoàn thành",cancelled:"Đã hủy",refunded:"Đã hoàn tiền"};
@@ -193,7 +204,7 @@ function adminStatusOptions(status,id){return '<select class="admin-status-selec
 function renderAdminOrders(){
  const term=($("admin-order-search")?.value||"").trim().toLowerCase();
  const rows=adminOrdersCache.filter(o=>(o.product_name+" "+o.customer_email+" "+o.roblox_username+" "+o.id).toLowerCase().includes(term));
- const table=rows.length?'<table class="admin-table"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Loại</th><th>Giá trị</th><th>Trạng thái</th><th>Giao tài khoản</th><th>Ngày tạo</th></tr></thead><tbody>'+rows.map(o=>'<tr><td title="'+o.id+'">'+o.id.slice(0,8)+'</td><td>'+escapeHtml(o.customer_email||"—") +'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.category||"item")+'</td><td>'+money(o.amount)+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td><td>'+(o.category==="account"?'<form class="deliver-account-form" data-deliver-order="'+o.id+'"><input name="username" required maxlength="120" placeholder="Tài khoản" value="'+escapeHtml(o.delivered_username||"")+'"><input name="password" required maxlength="200" placeholder="Mật khẩu" value="'+escapeHtml(o.delivered_password||"")+'"><button class="btn btn-primary" type="submit">Gửi cho khách</button></form>':"—")+'</td><td>'+new Date(o.created_at).toLocaleString("vi-VN")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có đơn hàng.</p>';
+ const table=rows.length?'<table class="admin-table"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Loại</th><th>Giá trị</th><th>Trạng thái</th><th>Giao tài khoản</th><th>Ngày tạo</th></tr></thead><tbody>'+rows.map(o=>'<tr><td title="'+o.id+'">'+o.id.slice(0,8)+'</td><td>'+escapeHtml(o.customer_email||"—") +'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.category||"item")+'</td><td>'+money(o.amount)+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td><td>'+(o.category==="account"?(o.delivered_username&&o.delivered_password?'<span class="admin-role">Đã giao tự động</span>':'<span class="muted">Chưa giao · kiểm tra kho acc</span>'):"—")+'</td><td>'+new Date(o.created_at).toLocaleString("vi-VN")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có đơn hàng.</p>';
  $("admin-all-orders").innerHTML=table;
  const robux=adminOrdersCache.filter(o=>o.category==="robux");
  $("admin-stat-total").textContent=adminOrdersCache.length;
@@ -238,6 +249,19 @@ $("admin-product-form")?.addEventListener("submit",async e=>{
  if(error)return notice("admin-product-result","Không lưu được sản phẩm: "+error.message);
  notice("admin-product-result",id?"Đã cập nhật sản phẩm.":"Đã thêm sản phẩm mới.");
  resetAdminProductForm(); await Promise.all([loadAdminProducts(),loadProducts()]);
+});
+$("account-stock-form")?.addEventListener("submit",async e=>{
+ e.preventDefault();if(currentRole!=="admin")return notice("account-stock-result","Không có quyền quản trị.");
+ const productId=$("account-stock-product").value;
+ const lines=$("account-stock-lines").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(!productId)return notice("account-stock-result","Chọn sản phẩm Acc Roblox.");
+ const rows=[];
+ for(let i=0;i<lines.length;i++){const parts=lines[i].split("|");if(parts.length!==2||!parts[0].trim()||!parts[1])return notice("account-stock-result","Dòng "+(i+1)+" phải có dạng username|password.");rows.push({product_id:productId,username:parts[0].trim(),password:parts[1],status:"available"});}
+ if(!rows.length)return notice("account-stock-result","Nhập ít nhất một tài khoản.");
+ if(rows.length>200)return notice("account-stock-result","Mỗi lần chỉ thêm tối đa 200 tài khoản.");
+ const {error}=await supabase.from("account_inventory").insert(rows);
+ if(error)return notice("account-stock-result","Không thêm được kho acc: "+error.message);
+ notice("account-stock-result","Đã thêm "+rows.length+" tài khoản vào kho.");$("account-stock-lines").value="";await loadAccountStock();
 });
 $("admin-product-cancel")?.addEventListener("click",resetAdminProductForm);
 $("admin-products")?.addEventListener("click",async e=>{
