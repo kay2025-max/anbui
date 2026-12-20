@@ -1,0 +1,5 @@
+[functions.tsr-callback]
+verify_jwt = false
+
+[functions.tsr-submit]
+verify_jwt = true
