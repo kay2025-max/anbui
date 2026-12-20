@@ -39,17 +39,17 @@ async function loadProducts() {
 function renderProducts() {
   const list = products.filter(p => (selectedFilter === "all" || p.category === selectedFilter) && (p.name + " " + (p.description || "")).toLowerCase().includes(searchTerm));
   $("product-grid").innerHTML = list.length ? list.map(p => {
-    const icon = p.category === "robux" ? "R$" : p.category === "service" ? "⚡" : "✦";
-    const tag = p.category === "robux" ? "ROBUX" : p.category === "service" ? "CÀY THUÊ" : "SẢN PHẨM";
+    const icon = p.category === "robux" ? "R$" : p.category === "service" ? "⚡" : p.category === "account" ? "ACC" : "✦";
+    const tag = p.category === "robux" ? "ROBUX" : p.category === "service" ? "CÀY THUÊ" : p.category === "account" ? "ACC ROBLOX" : "SẢN PHẨM";
     return '<article class="product"><div class="product-image-wrap">'+(p.image_url?'<img class="product-image" src="'+escapeHtml(p.image_url)+'" alt="'+escapeHtml(p.name)+'" loading="lazy" onerror="this.onerror=null;this.remove();this.parentElement.classList.add(\'image-missing\')">':'<div class="product-image-fallback product-fallback-'+p.category+'"><span>'+icon+'</span><small>ANBUI · ROBLOX</small></div>')+'<span class="product-image-tag">'+tag+'</span></div><div class="product-content"><h3>'+escapeHtml(p.name)+'</h3><p>'+escapeHtml(p.description || "Sản phẩm tại ANBUI STORE.")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn btn-primary buy-btn" data-buy="'+p.id+'">Đặt mua</button></div></div></article>';
   }).join("") : '<div class="empty">Chưa có sản phẩm trong danh mục này.</div>';
 }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 async function loadOrders() {
   if (!supabase || !currentUser) return;
-  const { data, error } = await supabase.from("orders").select("id,product_name,amount,status,created_at").order("created_at",{ascending:false}).limit(10);
+  const { data, error } = await supabase.from("orders").select("id,product_name,amount,status,created_at,category,delivered_username,delivered_password").order("created_at",{ascending:false}).limit(20);
   if (error) { $("orders-list").innerHTML = '<p class="muted">Không tải được đơn hàng.</p>'; return; }
-  $("orders-list").innerHTML = data.length ? data.map(o=>'<div class="order-row"><span>'+escapeHtml(o.product_name)+' · '+new Date(o.created_at).toLocaleDateString("vi-VN")+'</span><span>'+money(o.amount)+' · '+escapeHtml(o.status)+'</span></div>').join("") : '<p class="muted">Bạn chưa có đơn hàng nào.</p>';
+  $("orders-list").innerHTML = data.length ? data.map(o=>'<div class="order-row customer-order"><div><b>'+escapeHtml(o.product_name)+'</b><small>'+new Date(o.created_at).toLocaleString("vi-VN")+' · '+escapeHtml(o.status)+'</small>'+(o.category==="account"&&o.delivered_username&&o.delivered_password?'<div class="delivered-account"><b>Thông tin tài khoản Roblox</b><span>Tài khoản: <strong>'+escapeHtml(o.delivered_username)+'</strong></span><span>Mật khẩu: <strong>'+escapeHtml(o.delivered_password)+'</strong></span><button type="button" class="btn btn-outline copy-account" data-copy-account="'+escapeHtml(o.delivered_username+"\n"+o.delivered_password)+'">Sao chép TK &amp; MK</button></div>':o.category==="account"?'<small class="delivery-pending">Shop đang chuẩn bị thông tin tài khoản.</small>':'')+'</div><span>'+money(o.amount)+'</span></div>').join("") : '<p class="muted">Bạn chưa có đơn hàng nào.</p>';
 }
 function openAuth() { authMode = "signin"; updateAuthMode(); showModal("auth-modal"); }
 function updateAuthMode() { $("auth-title").textContent = authMode === "signin" ? "Đăng nhập" : "Tạo tài khoản"; $("auth-submit").textContent = authMode === "signin" ? "Đăng nhập" : "Đăng ký"; $("toggle-auth").textContent = authMode === "signin" ? "Chưa có tài khoản? Đăng ký" : "Đã có tài khoản? Đăng nhập"; }
@@ -191,7 +191,7 @@ function adminStatusOptions(status,id){return '<select class="admin-status-selec
 function renderAdminOrders(){
  const term=($("admin-order-search")?.value||"").trim().toLowerCase();
  const rows=adminOrdersCache.filter(o=>(o.product_name+" "+o.customer_email+" "+o.roblox_username+" "+o.id).toLowerCase().includes(term));
- const table=rows.length?'<table class="admin-table"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Loại</th><th>Giá trị</th><th>Trạng thái</th><th>Ngày tạo</th></tr></thead><tbody>'+rows.map(o=>'<tr><td title="'+o.id+'">'+o.id.slice(0,8)+'</td><td>'+escapeHtml(o.customer_email||"—")+'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.category||"item")+'</td><td>'+money(o.amount)+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td><td>'+new Date(o.created_at).toLocaleString("vi-VN")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có đơn hàng.</p>';
+ const table=rows.length?'<table class="admin-table"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Loại</th><th>Giá trị</th><th>Trạng thái</th><th>Giao tài khoản</th><th>Ngày tạo</th></tr></thead><tbody>'+rows.map(o=>'<tr><td title="'+o.id+'">'+o.id.slice(0,8)+'</td><td>'+escapeHtml(o.customer_email||"—") +'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.category||"item")+'</td><td>'+money(o.amount)+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td><td>'+(o.category==="account"?'<form class="deliver-account-form" data-deliver-order="'+o.id+'"><input name="username" required maxlength="120" placeholder="Tài khoản" value="'+escapeHtml(o.delivered_username||"")+'"><input name="password" required maxlength="200" placeholder="Mật khẩu" value="'+escapeHtml(o.delivered_password||"")+'"><button class="btn btn-primary" type="submit">Gửi cho khách</button></form>':"—")+'</td><td>'+new Date(o.created_at).toLocaleString("vi-VN")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có đơn hàng.</p>';
  $("admin-all-orders").innerHTML=table;
  const robux=adminOrdersCache.filter(o=>o.category==="robux"&&o.status==="pending");
  $("admin-stat-total").textContent=adminOrdersCache.length;
@@ -214,7 +214,7 @@ async function loadAdminDashboard(){
  await loadAdminCoupons();
  const [usersRes,ordersRes,depositsRes]=await Promise.all([
   supabase.from("profiles").select("id,email,display_name,role,wallet_balance,created_at").order("created_at",{ascending:false}).limit(500),
-  supabase.from("orders").select("id,user_id,product_name,amount,status,created_at,roblox_username,category,profiles(email)").order("created_at",{ascending:false}).limit(500),
+  supabase.from("orders").select("id,user_id,product_name,amount,status,created_at,roblox_username,category,delivered_username,delivered_password,profiles(email)").order("created_at",{ascending:false}).limit(500),
   supabase.from("deposit_requests").select("id,user_id,deposit_code,amount,status,bank_reference,created_at,profiles(email)").order("created_at",{ascending:false}).limit(500)
  ]);
  if(usersRes.error){$("admin-users").innerHTML='<p class="notice">Không tải được danh sách tài khoản: '+escapeHtml(usersRes.error.message)+'</p>';}else{adminUsersCache=usersRes.data||[];renderAdminUsers();}
@@ -261,6 +261,8 @@ $("admin-manual-order-form")?.addEventListener("submit",async e=>{
  notice("admin-order-result","Đã tạo đơn thành công (không trừ tiền ví). Mã đơn: "+data);
  e.currentTarget.reset();await loadAdminDashboard();
 });
+$("admin-all-orders")?.addEventListener("submit",async e=>{const form=e.target.closest("[data-deliver-order]");if(!form)return;e.preventDefault();if(currentRole!=="admin")return toast("Không có quyền quản trị.");const fd=new FormData(form);const username=String(fd.get("username")||"").trim(),password=String(fd.get("password")||"");if(!username||!password)return toast("Nhập đủ tài khoản và mật khẩu.");if(!confirm("Gửi thông tin tài khoản này cho khách hàng và đánh dấu đơn hoàn thành?"))return;const {data,error}=await supabase.rpc("admin_deliver_account",{p_order_id:form.dataset.deliverOrder,p_username:username,p_password:password});if(error){toast("Không giao được tài khoản: "+error.message);return;}toast(data||"Đã gửi thông tin tài khoản cho khách.");await Promise.all([loadAdminDashboard(),loadOrders()]);});
+$("orders-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-copy-account]");if(!b)return;navigator.clipboard?.writeText(b.dataset.copyAccount).then(()=>toast("Đã sao chép tài khoản và mật khẩu.")).catch(()=>toast("Không thể sao chép tự động."));});
 $("admin-all-orders")?.addEventListener("change",async e=>{
  const sel=e.target.closest("[data-order-status]");if(!sel)return;
  const {error}=await supabase.rpc("admin_update_order_status",{p_order_id:sel.dataset.orderStatus,p_status:sel.value});
