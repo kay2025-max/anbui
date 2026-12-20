@@ -1,133 +1,15 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>An Bùi - Trang Chủ</title>
-    <link rel="stylesheet" href="styles.css">
-
-    <!-- Mã xác minh AdSense -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9732053587082441"
-     crossorigin="anonymous"></script>
-
-    <!-- Google Sign-In -->
-    <meta name="google-signin-client_id" content="120451681302-7poh20dcpmhh6af5pu2cbs1ts8bj3189.apps.googleusercontent.com">
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-</head>
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><title>ANBUI STORE — Roblox Shop</title><link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script></head>
 <body>
-    <header>
-        <div class="logo">
-            <h1>🌐 An Bùi</h1>
-            <p>Chia sẻ kiến thức & Công nghệ</p>
-        </div>
-        <nav>
-            <a href="index.html">🏠 Trang chủ</a>
-            <a href="about.html">ℹ️ Giới thiệu</a>
-            <a href="privacy.html">🔒 Chính sách</a>
-            <a href="contact.html">📩 Liên hệ</a>
-        </nav>
-    </header>
-
-    <section class="banner">
-        <h2>Chào mừng bạn đến với Website!</h2>
-        <p>Cập nhật tin tức, thủ thuật, và hướng dẫn lập trình.</p>
-    </section>
-
-    <!-- Nút đăng nhập Google -->
-    <div id="login-section" style="text-align:center; margin: 20px;">
-        <div id="g_id_onload"
-            data-client_id="120451681302-7poh20dcpmhh6af5pu2cbs1ts8bj3189.apps.googleusercontent.com"
-            data-context="signin"
-            data-ux_mode="popup"
-            data-callback="handleCredentialResponse"
-            data-auto_prompt="false">
-        </div>
-
-        <div class="g_id_signin"
-            data-type="standard"
-            data-shape="rectangular"
-            data-theme="outline"
-            data-text="signin_with"
-            data-size="large"
-            data-logo_alignment="left">
-        </div>
-    </div>
-
-    <!-- Hiển thị thông tin người dùng -->
-    <div id="user-info" style="display:none; text-align:center; margin:20px;">
-        <img id="user-pic" src="" alt="User Picture" style="width:80px; border-radius:50%;"><br>
-        <strong id="user-name"></strong><br>
-        <small id="user-email"></small><br>
-        <button onclick="logout()" style="margin-top:10px;">Đăng xuất</button>
-    </div>
-
-    <main>
-        <article class="post">
-            <h3>📌 Bài viết nổi bật</h3>
-            <p>Đây là đoạn giới thiệu bài viết nổi bật của trang...</p>
-        </article>
-
-        <article class="post">
-            <h3>💡 Mẹo lập trình cho người mới</h3>
-            <p>Bắt đầu với HTML, CSS và JavaScript để xây dựng website của riêng bạn...</p>
-        </article>
-
-        <div class="gif-container">
-            <h3>🎉 Cảm ơn bạn đã ghé thăm!</h3>
-            <img src="https://media.giphy.com/media/26Fxy3Iz1ari8oytO/giphy.gif" alt="Thank you GIF">
-        </div>
-    </main>
-
-    <footer>
-        <p>© 2025 An Bùi. All rights reserved. | <a href="privacy.html">Chính sách bảo mật</a></p>
-        <p style="font-style: italic;">“Chia sẻ để cùng phát triển”</p>
-    </footer>
-
-    <script>
-        function handleCredentialResponse(response) {
-            const data = parseJwt(response.credential);
-
-            // Lưu vào LocalStorage
-            localStorage.setItem("user", JSON.stringify({
-                name: data.name,
-                email: data.email,
-                picture: data.picture
-            }));
-
-            showUserInfo(data);
-        }
-
-        function parseJwt(token) {
-            var base64Url = token.split('.')[1];
-            var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-            var jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-            }).join(''));
-            return JSON.parse(jsonPayload);
-        }
-
-        function showUserInfo(user) {
-            document.getElementById("user-name").innerText = user.name;
-            document.getElementById("user-email").innerText = user.email;
-            document.getElementById("user-pic").src = user.picture;
-
-            document.getElementById("login-section").style.display = "none";
-            document.getElementById("user-info").style.display = "block";
-        }
-
-        function logout() {
-            localStorage.removeItem("user");
-            document.getElementById("login-section").style.display = "block";
-            document.getElementById("user-info").style.display = "none";
-        }
-
-        // Tự động đăng nhập nếu đã lưu
-        window.onload = function() {
-            const savedUser = localStorage.getItem("user");
-            if (savedUser) {
-                showUserInfo(JSON.parse(savedUser));
-            }
-        };
-    </script>
-</body>
-</html>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">A</span><span>ANBUI <small>ROBLOX STORE</small></span></a><nav><a href="#shop">Cửa hàng</a><a href="#robux">Robux</a><a href="#boost">Cày thuê</a><a href="#deposit">Nạp tiền</a></nav><div class="account"><span id="wallet-label">Ví: —</span><button class="btn btn-outline" id="open-auth">Đăng nhập</button><button class="btn btn-primary hidden" id="sign-out">Đăng xuất</button></div></header>
+<main><section class="hero"><div class="hero-copy"><span class="eyebrow">YOUR ROBLOX MARKETPLACE</span><h1>Nâng tầm trải nghiệm<br><em>Roblox của bạn.</em></h1><p>Mua Robux, sản phẩm game và dịch vụ cày thuê tại ANBUI STORE.</p><div class="hero-actions"><a class="btn btn-primary" href="#shop">Khám phá cửa hàng</a><a class="btn btn-outline" href="#deposit">Nạp tiền ngay</a></div><div class="trust"><span>✓ Giao dịch có theo dõi</span><span>✓ Hỗ trợ đơn hàng</span><span>✓ Ví thành viên</span></div></div><div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="game-card"><div class="game-icon">R</div><div class="game-lines"><b>ROBLOX</b><span>PLAYER MARKETPLACE</span></div><div class="game-star">✦</div></div><div class="float-tag">ANBUI <b>STORE</b></div></div></section>
+<section class="stats"><div><b>01</b><span>Chọn dịch vụ</span></div><div><b>02</b><span>Nạp hoặc dùng số dư</span></div><div><b>03</b><span>Theo dõi đơn hàng</span></div></section>
+<section id="shop" class="section"><div class="section-head"><div><span class="eyebrow">MARKETPLACE</span><h2>Sản phẩm nổi bật</h2></div><div class="filters"><button class="filter active" data-filter="all">Tất cả</button><button class="filter" data-filter="item">Sản phẩm</button><button class="filter" data-filter="robux">Robux</button><button class="filter" data-filter="service">Cày thuê</button></div></div><div id="product-grid" class="product-grid"><div class="empty">Đang tải sản phẩm…</div></div></section>
+<section id="robux" class="callout"><div><span class="eyebrow">ROBLOX CURRENCY</span><h2>Robux theo gói,<br>đặt mua dễ dàng.</h2><p>Chọn gói Robux, nhập username Roblox và theo dõi trạng thái đơn.</p><a class="btn btn-primary" href="#shop" data-jump-filter="robux">Xem gói Robux</a></div><div class="robux-symbol">R$</div></section>
+<section id="boost" class="section compact"><span class="eyebrow">POWER UP</span><h2>Dịch vụ cày thuê</h2><p class="muted">Đặt dịch vụ theo game và yêu cầu cụ thể. Không gửi mật khẩu Roblox; chỉ cung cấp thông tin cần thiết để xử lý đơn.</p><a class="text-link" href="#shop" data-jump-filter="service">Xem dịch vụ cày thuê →</a></section>
+<section id="deposit" class="section deposit-section"><div><span class="eyebrow">YOUR BALANCE</span><h2>Nạp tiền vào ví</h2><p class="muted">Tạo yêu cầu nạp. Hệ thống cấp nội dung chuyển khoản riêng để đối soát tự động khi webhook ngân hàng được cấu hình.</p></div><form id="deposit-form" class="panel"><label>Số tiền muốn nạp (VNĐ)<input id="deposit-amount" type="number" min="10000" step="1000" placeholder="Ví dụ: 50000" required></label><button class="btn btn-primary full" type="submit">Tạo mã nạp tiền</button><div id="deposit-result" class="notice hidden"></div></form></section>
+<section class="section orders-section"><div class="section-head"><div><span class="eyebrow">ACCOUNT</span><h2>Đơn hàng của tôi</h2></div></div><div id="orders-list" class="orders-list"><p class="muted">Đăng nhập để xem đơn hàng.</p></div></section></main>
+<footer><a class="brand" href="#"><span class="brand-mark">A</span><span>ANBUI <small>ROBLOX STORE</small></span></a><span>© <span id="year"></span> ANBUI STORE. Không liên kết hoặc được Roblox bảo trợ.</span><a href="privacy.html">Chính sách bảo mật</a></footer>
+<div id="auth-modal" class="modal hidden"><div class="modal-card"><button class="modal-close" data-close>×</button><span class="eyebrow">MEMBER ACCOUNT</span><h2 id="auth-title">Đăng nhập</h2><form id="auth-form"><label>Email<input id="auth-email" type="email" required autocomplete="email"></label><label>Mật khẩu<input id="auth-password" type="password" minlength="8" required autocomplete="current-password"></label><button class="btn btn-primary full" id="auth-submit" type="submit">Đăng nhập</button></form><button id="google-auth" class="btn btn-google full">Tiếp tục với Google</button><button id="toggle-auth" class="text-link">Chưa có tài khoản? Đăng ký</button><p id="auth-message" class="notice hidden"></p></div></div>
+<div id="order-modal" class="modal hidden"><div class="modal-card"><button class="modal-close" data-close>×</button><span class="eyebrow">CONFIRM ORDER</span><h2 id="order-title">Đặt hàng</h2><form id="order-form"><input id="order-product-id" type="hidden"><label>Username Roblox<input id="roblox-username" maxlength="32" placeholder="Nhập username Roblox" required></label><label id="order-note-label">Ghi chú / yêu cầu<textarea id="order-note" rows="3" maxlength="500" placeholder="Mô tả yêu cầu"></textarea></label><p id="order-price" class="order-price"></p><button class="btn btn-primary full" type="submit">Xác nhận đặt hàng</button></form><p id="order-message" class="notice hidden"></p></div></div><div id="toast" class="toast hidden" role="status"></div>
+</body></html>
