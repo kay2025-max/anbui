@@ -73,3 +73,32 @@ body{background:radial-gradient(ellipse at 50% -18%,#27365b 0,transparent 45%),v
 .compact{padding-top:20px}
 @media(max-width:850px){.shop-tools{align-items:flex-start;width:100%}.section-head{align-items:flex-start}.filters{justify-content:flex-start}}
 @media(max-width:650px){.hero{padding-top:42px}.product-grid{grid-template-columns:1fr}.shop-tools{gap:10px}#product-search{width:100%}.filters{width:100%}.filter{flex:1}.stats{margin-bottom:22px}}
+
+
+/* ANBUI Roblox marketplace layout inspired by category-led game shops */
+.announcement-bar{min-height:32px;display:flex;align-items:center;justify-content:center;gap:9px;padding:6px 16px;background:linear-gradient(90deg,#171d43,#25205a,#172d49);border-bottom:1px solid #a7a4ff2b;color:#dfe7ff;font-size:10px;font-weight:800;letter-spacing:.08em;text-align:center}
+.announcement-dot{width:7px;height:7px;border-radius:50%;background:#68edc1;box-shadow:0 0 12px #68edc1}
+.announcement-note{font-weight:500;color:#aebce0;letter-spacing:0}
+.category-strip{max-width:1180px;margin:18px auto 0;padding:0 24px;display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}
+.category-strip::-webkit-scrollbar{display:none}
+.category-chip{flex:0 0 auto;padding:10px 16px;border:1px solid #ffffff18;border-radius:999px;background:#111a2b;color:#b9c6dd;font-size:11px;font-weight:700;transition:.2s}
+.category-chip:hover,.category-chip.active{border-color:#8172ff88;background:linear-gradient(120deg,#5549a944,#1d526044);color:#fff}
+.category-chip-wallet{margin-left:auto;color:#70e8d1;border-color:#70e8d144}
+.hero{padding-top:48px;min-height:405px}
+.hero-copy{position:relative;z-index:1}
+.hero h1{max-width:680px}
+.hero-art:after{content:"ROBLOX";position:absolute;z-index:0;font-size:clamp(55px,9vw,110px);font-weight:900;letter-spacing:-.09em;color:#ffffff08;transform:rotate(-12deg)}
+.game-card{z-index:1}
+.section{max-width:1180px;padding-left:24px;padding-right:24px}
+.section-head{gap:24px}
+.section-head h2{font-size:clamp(25px,3vw,34px)}
+.shop-tools{min-width:min(100%,430px)}
+.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.product{border-radius:16px;box-shadow:0 12px 34px #0002;transition:transform .2s,border-color .2s,box-shadow .2s}
+.product:hover{transform:translateY(-4px);border-color:#8172ff88;box-shadow:0 18px 40px #0005}
+.product .pill{border:1px solid #70e6b52b}
+.product-bottom{padding-top:13px;border-top:1px solid #ffffff0d}
+.callout{border-radius:20px;box-shadow:0 18px 55px #0003}
+.page-section{max-width:1180px;padding-left:24px;padding-right:24px}
+@media(max-width:850px){.category-strip{padding:0 18px}.category-chip-wallet{margin-left:0}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.announcement-bar{flex-wrap:wrap;gap:5px}.announcement-note{width:100%}.category-strip{margin-top:12px}.hero{padding-top:35px}.section{padding-left:0;padding-right:0}.product-grid{grid-template-columns:1fr}.section-head{gap:12px}.shop-tools{min-width:0}}
