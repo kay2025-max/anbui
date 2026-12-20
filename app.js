@@ -1,0 +1,89 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+
+const $ = (id) => document.getElementById(id);
+const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_");
+const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let currentUser = null, products = [], authMode = "signin", selectedFilter = "all";
+
+const money = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
+const toast = (message) => { $("toast").textContent = message; $("toast").classList.remove("hidden"); setTimeout(()=>$("toast").classList.add("hidden"),3500); };
+const notice = (id, message) => { $(id).textContent = message; $(id).classList.remove("hidden"); };
+const showModal = (id) => $(id).classList.remove("hidden");
+const hideModal = (id) => $(id).classList.add("hidden");
+
+function setSession(user) {
+  currentUser = user;
+  $("open-auth").classList.toggle("hidden", !!user);
+  $("sign-out").classList.toggle("hidden", !user);
+  $("wallet-label").textContent = user ? "Đang tải ví…" : "Ví: —";
+  if (user) { loadWallet(); loadOrders(); }
+  else { $("wallet-label").textContent = "Ví: —"; $("orders-list").innerHTML = '<p class="muted">Đăng nhập để xem đơn hàng.</p>'; }
+}
+async function loadWallet() {
+  if (!supabase || !currentUser) return;
+  const { data, error } = await supabase.from("profiles").select("wallet_balance").eq("id", currentUser.id).single();
+  $("wallet-label").textContent = error ? "Ví: lỗi tải" : "Ví: " + money(data.wallet_balance);
+}
+async function loadProducts() {
+  if (!supabase) { $("product-grid").innerHTML = '<div class="empty">Website đã có giao diện. Hãy cấu hình Supabase trong config.js và chạy supabase/schema.sql để tải sản phẩm.</div>'; return; }
+  const { data, error } = await supabase.from("products").select("id,name,description,price,category,active").eq("active",true).order("created_at",{ascending:false});
+  if (error) { $("product-grid").innerHTML = '<div class="empty">Không tải được sản phẩm. Kiểm tra schema và quyền truy cập Supabase.</div>'; return; }
+  products = data || []; renderProducts();
+}
+function renderProducts() {
+  const list = products.filter(p => selectedFilter === "all" || p.category === selectedFilter);
+  $("product-grid").innerHTML = list.length ? list.map(p => {
+    const icon = p.category === "robux" ? "R$" : p.category === "service" ? "⚡" : "✦";
+    const tag = p.category === "robux" ? "ROBUX" : p.category === "service" ? "CÀY THUÊ" : "SẢN PHẨM";
+    return '<article class="product"><div class="product-top"><div class="product-icon">'+icon+'</div><span class="pill">'+tag+'</span></div><h3>'+escapeHtml(p.name)+'</h3><p>'+escapeHtml(p.description || "Sản phẩm tại ANBUI STORE.")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn btn-primary buy-btn" data-buy="'+p.id+'">Đặt mua</button></div></article>';
+  }).join("") : '<div class="empty">Chưa có sản phẩm trong danh mục này.</div>';
+}
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+async function loadOrders() {
+  if (!supabase || !currentUser) return;
+  const { data, error } = await supabase.from("orders").select("id,product_name,amount,status,created_at").order("created_at",{ascending:false}).limit(10);
+  if (error) { $("orders-list").innerHTML = '<p class="muted">Không tải được đơn hàng.</p>'; return; }
+  $("orders-list").innerHTML = data.length ? data.map(o=>'<div class="order-row"><span>'+escapeHtml(o.product_name)+' · '+new Date(o.created_at).toLocaleDateString("vi-VN")+'</span><span>'+money(o.amount)+' · '+escapeHtml(o.status)+'</span></div>').join("") : '<p class="muted">Bạn chưa có đơn hàng nào.</p>';
+}
+function openAuth() { authMode = "signin"; updateAuthMode(); showModal("auth-modal"); }
+function updateAuthMode() { $("auth-title").textContent = authMode === "signin" ? "Đăng nhập" : "Tạo tài khoản"; $("auth-submit").textContent = authMode === "signin" ? "Đăng nhập" : "Đăng ký"; $("toggle-auth").textContent = authMode === "signin" ? "Chưa có tài khoản? Đăng ký" : "Đã có tài khoản? Đăng nhập"; }
+$("open-auth").addEventListener("click",openAuth);
+$("sign-out").addEventListener("click",async()=>{await supabase?.auth.signOut();setSession(null);toast("Đã đăng xuất.");});
+$("toggle-auth").addEventListener("click",()=>{authMode=authMode==="signin"?"signup":"signin";updateAuthMode();});
+$("auth-form").addEventListener("submit",async e=>{
+  e.preventDefault(); if (!supabase) return notice("auth-message","Chưa cấu hình Supabase.");
+  const email=$("auth-email").value.trim(),password=$("auth-password").value;
+  const result=authMode==="signin"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});
+  if(result.error)return notice("auth-message",result.error.message);
+  if(authMode==="signup"&&!result.data.session)return notice("auth-message","Đã tạo tài khoản. Hãy xác nhận email rồi đăng nhập.");
+  hideModal("auth-modal");setSession(result.data.user);toast("Đăng nhập thành công.");
+});
+$("google-auth").addEventListener("click",async()=>{if(!supabase)return notice("auth-message","Chưa cấu hình Supabase.");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)notice("auth-message",error.message);});
+$("deposit-form").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser){openAuth();return;}
+  const amount=Number($("deposit-amount").value);if(!Number.isSafeInteger(amount)||amount<10000)return notice("deposit-result","Số tiền nạp tối thiểu là 10.000đ.");
+  const {data,error}=await supabase.rpc("create_deposit_request",{p_amount:amount});
+  if(error)return notice("deposit-result",error.message);
+  const d=Array.isArray(data)?data[0]:data;
+  notice("deposit-result","Mã nạp: "+d.deposit_code+" · Số tiền: "+money(amount)+". Chuyển khoản đúng số tiền và ghi đúng nội dung này. Hệ thống sẽ tự đối soát khi webhook ngân hàng hoạt động.");
+});
+document.addEventListener("click",e=>{
+  const close=e.target.closest("[data-close]");if(close){hideModal("auth-modal");hideModal("order-modal");}
+  const filter=e.target.closest("[data-filter]");if(filter){selectedFilter=filter.dataset.filter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===filter));renderProducts();}
+  const jump=e.target.closest("[data-jump-filter]");if(jump){selectedFilter=jump.dataset.jumpFilter;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.filter===selectedFilter));renderProducts();}
+  const buy=e.target.closest("[data-buy]");if(buy){const p=products.find(x=>x.id===buy.dataset.buy);if(!p)return;$("order-product-id").value=p.id;$("order-title").textContent=p.name;$("order-price").textContent="Thanh toán: "+money(p.price);$("order-note-label").classList.toggle("hidden",p.category!=="service");showModal("order-modal");}
+});
+$("order-form").addEventListener("submit",async e=>{
+  e.preventDefault();if(!currentUser){hideModal("order-modal");openAuth();return;}
+  const {data,error}=await supabase.rpc("place_order",{p_product_id:$("order-product-id").value,p_roblox_username:$("roblox-username").value.trim(),p_note:$("order-note").value.trim()});
+  if(error)return notice("order-message",error.message);
+  notice("order-message","Đặt hàng thành công! Mã đơn: "+data);await loadWallet();await loadOrders();
+});
+$("year").textContent=new Date().getFullYear();
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{hideModal("auth-modal");hideModal("order-modal");}));
+if(supabase){
+  supabase.auth.onAuthStateChange((_event,session)=>setSession(session?.user||null));
+  supabase.auth.getSession().then(({data})=>setSession(data.session?.user||null));
+}
+loadProducts();
