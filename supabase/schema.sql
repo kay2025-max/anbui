@@ -97,7 +97,7 @@ declare v_code text;
 begin
   if auth.uid() is null then raise exception 'Bạn cần đăng nhập.'; end if;
   if p_amount < 10000 or p_amount > 50000000 then raise exception 'Số tiền nạp không hợp lệ.'; end if;
-  v_code := 'AB' || upper(substr(encode(gen_random_bytes(8),'hex'),1,12));
+  v_code := 'AB' || upper(substr(replace(gen_random_uuid()::text, '-', ''),1,12));
   insert into public.deposit_requests(user_id,deposit_code,amount)
   values(auth.uid(),v_code,p_amount);
   return query select v_code;
