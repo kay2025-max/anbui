@@ -4,7 +4,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 const $ = (id) => document.getElementById(id);
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_");
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-let currentUser = null, products = [], authMode = "signin", selectedFilter = "all", searchTerm = "", currentRole = "customer";
+let currentUser = null, products = [], authMode = "signin", selectedFilter = "all", searchTerm = "", currentRole = "customer", passwordRecoveryMode = false;
 
 const money = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
 const toast = (message) => { $("toast").textContent = message; $("toast").classList.remove("hidden"); setTimeout(()=>$("toast").classList.add("hidden"),3500); };
@@ -107,6 +107,37 @@ $("auth-form").addEventListener("submit", async (e) => {
     submit.textContent = originalText;
   }
 });
+// Password recovery and signed-in password change. Passwords are handled only by Supabase Auth.
+$("forgot-password").addEventListener("click", async () => {
+  if (!supabase) return notice("auth-message", "Website chưa được cấu hình Supabase.");
+  const email = $("auth-email").value.trim().toLowerCase();
+  if (!email) return notice("auth-message", "Nhập email trước rồi bấm Quên mật khẩu.");
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if (error) return notice("auth-message", error.message);
+  notice("auth-message", "Đã gửi liên kết đặt lại mật khẩu. Hãy kiểm tra hộp thư và thư mục Spam.");
+});
+$("password-change-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!supabase || !currentUser) return notice("password-change-result", "Bạn cần đăng nhập trước.");
+  const password = $("new-password").value;
+  if (password.length < 8) return notice("password-change-result", "Mật khẩu mới cần ít nhất 8 ký tự.");
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return notice("password-change-result", error.message);
+  $("new-password").value = "";
+  notice("password-change-result", "Đổi mật khẩu thành công.");
+});
+$("password-reset-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!supabase) return notice("password-reset-result", "Website chưa được cấu hình Supabase.");
+  const password = $("reset-new-password").value;
+  if (password.length < 8) return notice("password-reset-result", "Mật khẩu mới cần ít nhất 8 ký tự.");
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return notice("password-reset-result", error.message);
+  $("reset-new-password").value = "";
+  passwordRecoveryMode = false;
+  hideModal("password-reset-modal");
+  toast("Đặt lại mật khẩu thành công. Bạn có thể đăng nhập.");
+});
 $("google-auth").addEventListener("click",async()=>{if(!supabase)return notice("auth-message","Chưa cấu hình Supabase.");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)notice("auth-message",error.message);});
 $("deposit-form").addEventListener("submit",async e=>{
   e.preventDefault();if(!currentUser){openAuth();return;}
@@ -133,7 +164,10 @@ $("order-form").addEventListener("submit",async e=>{
 $("year").textContent=new Date().getFullYear();
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{hideModal("auth-modal");hideModal("order-modal");}));
 if(supabase){
-  supabase.auth.onAuthStateChange((_event,session)=>{ setTimeout(()=>{ void setSession(session?.user||null); },0); });
+  supabase.auth.onAuthStateChange((event,session)=>{
+    setTimeout(()=>{ void setSession(session?.user||null); },0);
+    if (event === "PASSWORD_RECOVERY") { passwordRecoveryMode = true; showModal("password-reset-modal"); }
+  });
   supabase.auth.getSession().then(({data})=>setSession(data.session?.user||null));
 }
 loadProducts();
