@@ -102,3 +102,35 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-amount]");
 
 $("admin-credit-form").addEventListener("submit",async e=>{e.preventDefault();if(currentRole!=="admin")return notice("admin-credit-result","Không có quyền quản trị.");const {data,error}=await supabase.rpc("admin_credit_wallet",{p_email:$("admin-credit-email").value.trim(),p_amount:Number($("admin-credit-amount").value),p_note:$("admin-credit-note").value.trim()});if(error)return notice("admin-credit-result",error.message);notice("admin-credit-result",data||"Đã cộng tiền.");});
 $("admin-seller-form").addEventListener("submit",async e=>{e.preventDefault();if(currentRole!=="admin")return notice("admin-seller-result","Không có quyền quản trị.");const {data,error}=await supabase.rpc("admin_set_seller",{p_email:$("admin-seller-email").value.trim()});if(error)return notice("admin-seller-result",error.message);notice("admin-seller-result",data||"Đã cấp quyền seller.");});
+
+
+// TSR card top-up: card PIN/serial are sent directly to the Edge Function and never saved in browser storage.
+$("tsr-card-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!currentUser) { openAuth(); return; }
+  const form = e.currentTarget;
+  const submit = form.querySelector('button[type="submit"]');
+  const payload = {
+    telco: $("tsr-telco").value,
+    amount: Number($("tsr-amount").value),
+    code: $("tsr-code").value.trim(),
+    serial: $("tsr-serial").value.trim()
+  };
+  submit.disabled = true;
+  submit.textContent = "Đang gửi thẻ…";
+  $("tsr-result").classList.add("hidden");
+  try {
+    const { data, error } = await supabase.functions.invoke("tsr-submit", { body: payload });
+    if (error) throw error;
+    if (!data) throw new Error("Máy chủ chưa trả kết quả.");
+    notice("tsr-result", data.message || (data.status === "success" ? "Nạp thẻ thành công." : "Đã nhận yêu cầu."));
+    $("tsr-code").value = "";
+    $("tsr-serial").value = "";
+    if (data.status === "success" && data.credited) await loadWallet();
+  } catch (err) {
+    notice("tsr-result", err.message || "Không gửi được thẻ. Kiểm tra kết nối rồi thử lại.");
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "Gửi thẻ để xác minh";
+  }
+});
