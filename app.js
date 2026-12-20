@@ -38,8 +38,8 @@ async function loadProducts() {
 function renderProducts() {
   const list = products.filter(p => (selectedFilter === "all" || p.category === selectedFilter) && (p.name + " " + (p.description || "")).toLowerCase().includes(searchTerm));
   $("product-grid").innerHTML = list.length ? list.map(p => {
-    const icon = p.category === "robux" ? "R$" : p.category === "service" ? "⚡" : "✦";
-    const tag = p.category === "robux" ? "ROBUX" : p.category === "service" ? "CÀY THUÊ" : "SẢN PHẨM";
+    const icon = p.category === "robux" ? "R$" : p.category === "account" ? "ACC" : p.category === "service" ? "⚡" : "✦";
+    const tag = p.category === "robux" ? "ROBUX" : p.category === "account" ? "ACC ROBLOX" : p.category === "service" ? "CÀY THUÊ" : "VẬT PHẨM";
     return '<article class="product"><div class="product-image-wrap">'+(p.image_url?'<img class="product-image" src="'+escapeHtml(p.image_url)+'" alt="'+escapeHtml(p.name)+'" loading="lazy" onerror="this.onerror=null;this.remove();this.parentElement.classList.add(\'image-missing\')">':'<div class="product-image-fallback product-fallback-'+p.category+'"><span>'+icon+'</span><small>ANBUI · ROBLOX</small></div>')+'<span class="product-image-tag">'+tag+'</span></div><div class="product-content"><h3>'+escapeHtml(p.name)+'</h3><p>'+escapeHtml(p.description || "Sản phẩm tại ANBUI STORE.")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn btn-primary buy-btn" data-buy="'+p.id+'">Đặt mua</button></div></div></article>';
   }).join("") : '<div class="empty">Chưa có sản phẩm trong danh mục này.</div>';
 }
