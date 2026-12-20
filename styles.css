@@ -525,3 +525,24 @@ body{background:radial-gradient(ellipse at 50% -22%,#27365b 0,transparent 43%),#
 .order-summary>div{display:flex;justify-content:space-between;padding:7px 0;color:var(--muted);font-size:12px}
 .order-summary b{color:#f5f7ff}.order-summary .order-total{border-top:1px solid #ffffff18;margin-top:6px;padding-top:13px;color:white;font-weight:800}.order-summary .order-total b{color:var(--cyan);font-size:17px}
 @media(max-width:650px){.hero-showcase{margin:12px 14px 30px;border-radius:18px}.coupon-entry{grid-template-columns:1fr}.admin-block{padding:16px}.product-grid{grid-template-columns:1fr}}
+
+/* Larger product artwork and delivered Roblox account details */
+.product-grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px}
+.product-image-wrap{height:280px;border-radius:15px}
+.product-content{padding:22px 23px 21px}
+.product-content h3{font-size:18px;min-height:52px}
+.product-content p{font-size:12px;min-height:48px}
+.product .price{font-size:17px}
+.customer-order{align-items:flex-start;gap:20px}
+.customer-order>div{min-width:0;flex:1}
+.customer-order small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.delivered-account{display:grid;gap:8px;margin-top:13px;padding:15px;border:1px solid #70e6b555;border-radius:12px;background:#70e6b50c;font-size:12px;overflow-wrap:anywhere}
+.delivered-account>b{color:#70e6b5}
+.delivered-account span{color:var(--muted)}
+.delivered-account strong{color:#fff;user-select:all}
+.delivered-account .btn{justify-self:start;margin-top:3px}
+.delivery-pending{color:#f5c66a!important}
+.deliver-account-form{min-width:190px;display:grid;gap:6px}
+.deliver-account-form input{width:100%;min-width:150px;padding:9px;background:#0b1220;border:1px solid var(--line);border-radius:8px;color:white;font:11px 'Be Vietnam Pro',sans-serif}
+.deliver-account-form .btn{padding:8px 10px}
+@media(max-width:650px){.product-image-wrap{height:250px}.product-grid{grid-template-columns:1fr}.customer-order{flex-direction:column}.deliver-account-form{min-width:0}}
