@@ -37,3 +37,14 @@ body{background:radial-gradient(ellipse at 50% -18%,#27365b 0,transparent 45%),v
 
 .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.admin-grid h3{margin:0 0 18px}.admin-grid .panel{padding:24px}.admin-section{max-width:1132px}
 @media(max-width:700px){.admin-grid{grid-template-columns:1fr}}
+
+
+/* TSR card top-up form */
+.deposit-section{display:block}
+.tsr-panel{max-width:650px;margin:26px 0}
+.tsr-panel h3{margin:10px 0}
+.tsr-panel form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.tsr-panel form label:nth-of-type(3),.tsr-panel form label:nth-of-type(4),.tsr-panel form button,.tsr-panel form .notice{grid-column:1/-1}
+.panel select{display:block;width:100%;margin-top:8px;padding:12px;background:#0b1220;border:1px solid var(--line);border-radius:8px;color:white;font:12px 'Be Vietnam Pro',sans-serif}
+.tsr-panel small{display:block;line-height:1.7;margin-top:12px}
+@media(max-width:700px){.tsr-panel form{grid-template-columns:1fr}}
