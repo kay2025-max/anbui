@@ -161,3 +161,45 @@ end;
 $$;
 revoke all on function public.process_bank_deposit(text,bigint,text) from public,anon,authenticated;
 grant execute on function public.process_bank_deposit(text,bigint,text) to service_role;
+
+
+-- Admin/seller authorization and secure manual wallet crediting.
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check check (role in ('customer','seller','admin'));
+
+create or replace function public.admin_credit_wallet(p_email text,p_amount bigint,p_note text default 'Admin cộng tiền')
+returns text language plpgsql security definer set search_path=public
+as $$
+declare v_user_id uuid;
+begin
+  if auth.uid() is null or not exists(select 1 from public.profiles where id=auth.uid() and role='admin') then
+    raise exception 'Bạn không có quyền quản trị.';
+  end if;
+  if p_amount is null or p_amount < 1000 or p_amount > 50000000 then raise exception 'Số tiền không hợp lệ.'; end if;
+  select id into v_user_id from public.profiles where lower(email)=lower(trim(p_email)) for update;
+  if v_user_id is null then raise exception 'Không tìm thấy tài khoản. Người dùng cần đăng ký trước.'; end if;
+  update public.profiles set wallet_balance=wallet_balance+p_amount where id=v_user_id;
+  insert into public.wallet_transactions(user_id,amount,type,description)
+  values(v_user_id,p_amount,'admin_adjustment',left(coalesce(nullif(trim(p_note),''),'Admin cộng tiền'),120));
+  return 'Đã cộng '||p_amount||'đ vào ví tài khoản '||p_email||'.';
+end;
+$$;
+revoke all on function public.admin_credit_wallet(text,bigint,text) from public,anon;
+grant execute on function public.admin_credit_wallet(text,bigint,text) to authenticated;
+
+create or replace function public.admin_set_seller(p_email text)
+returns text language plpgsql security definer set search_path=public
+as $$
+declare v_user_id uuid;
+begin
+  if auth.uid() is null or not exists(select 1 from public.profiles where id=auth.uid() and role='admin') then
+    raise exception 'Bạn không có quyền quản trị.';
+  end if;
+  select id into v_user_id from public.profiles where lower(email)=lower(trim(p_email)) for update;
+  if v_user_id is null then raise exception 'Không tìm thấy tài khoản. Người dùng cần đăng ký trước.'; end if;
+  update public.profiles set role='seller' where id=v_user_id and role<>'admin';
+  return 'Đã cấp quyền seller cho '||p_email||'.';
+end;
+$$;
+revoke all on function public.admin_set_seller(text) from public,anon;
+grant execute on function public.admin_set_seller(text) to authenticated;
