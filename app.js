@@ -195,12 +195,12 @@ function renderAdminOrders(){
  const rows=adminOrdersCache.filter(o=>(o.product_name+" "+o.customer_email+" "+o.roblox_username+" "+o.id).toLowerCase().includes(term));
  const table=rows.length?'<table class="admin-table"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Loại</th><th>Giá trị</th><th>Trạng thái</th><th>Giao tài khoản</th><th>Ngày tạo</th></tr></thead><tbody>'+rows.map(o=>'<tr><td title="'+o.id+'">'+o.id.slice(0,8)+'</td><td>'+escapeHtml(o.customer_email||"—") +'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.category||"item")+'</td><td>'+money(o.amount)+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td><td>'+(o.category==="account"?'<form class="deliver-account-form" data-deliver-order="'+o.id+'"><input name="username" required maxlength="120" placeholder="Tài khoản" value="'+escapeHtml(o.delivered_username||"")+'"><input name="password" required maxlength="200" placeholder="Mật khẩu" value="'+escapeHtml(o.delivered_password||"")+'"><button class="btn btn-primary" type="submit">Gửi cho khách</button></form>':"—")+'</td><td>'+new Date(o.created_at).toLocaleString("vi-VN")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có đơn hàng.</p>';
  $("admin-all-orders").innerHTML=table;
- const robux=adminOrdersCache.filter(o=>o.category==="robux"&&o.status==="pending");
+ const robux=adminOrdersCache.filter(o=>o.category==="robux");
  $("admin-stat-total").textContent=adminOrdersCache.length;
  $("admin-stat-robux").textContent=robux.length;
  $("admin-stat-completed").textContent=adminOrdersCache.filter(o=>o.status==="completed").length;
  $("admin-stat-revenue").textContent=money(adminOrdersCache.filter(o=>o.status==="completed").reduce((s,o)=>s+Number(o.amount||0),0));
- $("admin-robux-orders").innerHTML=robux.length?'<table class="admin-table"><thead><tr><th>Khách</th><th>Gói Robux</th><th>Username</th><th>Giá trị</th><th>Thao tác</th></tr></thead><tbody>'+robux.map(o=>'<tr><td>'+escapeHtml(o.customer_email||"—")+'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.roblox_username||"—")+'</td><td>'+money(o.amount)+'</td><td><button class="btn btn-primary admin-approve" data-approve="'+o.id+'">Duyệt đơn</button> <button class="btn btn-outline admin-reject" data-reject="'+o.id+'">Từ chối</button></td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Không có đơn Robux đang chờ duyệt.</p>';
+ $("admin-robux-orders").innerHTML=robux.length?'<table class="admin-table"><thead><tr><th>Khách</th><th>Gói Robux</th><th>Username</th><th>Giá trị</th><th>Trạng thái</th><th>Cập nhật</th></tr></thead><tbody>'+robux.map(o=>'<tr><td>'+escapeHtml(o.customer_email||"—")+'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.roblox_username||"—")+'</td><td>'+money(o.amount)+'</td><td>'+escapeHtml(statusLabel[o.status]||o.status)+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có đơn Robux.</p>';
 }
 function renderAdminUsers(){
  const term=($("admin-user-search")?.value||"").trim().toLowerCase();
@@ -271,13 +271,11 @@ $("admin-all-orders")?.addEventListener("change",async e=>{
  if(error){toast(error.message);await loadAdminDashboard();return;}
  toast("Đã cập nhật trạng thái đơn.");await loadAdminDashboard();
 });
-$("admin-robux-orders")?.addEventListener("click",async e=>{
- const approve=e.target.closest("[data-approve]"),reject=e.target.closest("[data-reject]");if(!approve&&!reject)return;
- const id=(approve||reject).dataset.approve||(approve||reject).dataset.reject;
- const status=approve?"processing":"cancelled";
- const {error}=await supabase.rpc("admin_update_order_status",{p_order_id:id,p_status:status});
- if(error){toast(error.message);return;}
- toast(approve?"Đã duyệt đơn Robux, chuyển sang đang xử lý.":"Đã từ chối đơn Robux.");await loadAdminDashboard();
+$("admin-robux-orders")?.addEventListener("change",async e=>{
+ const sel=e.target.closest("[data-order-status]");if(!sel)return;
+ const {error}=await supabase.rpc("admin_update_order_status",{p_order_id:sel.dataset.orderStatus,p_status:sel.value});
+ if(error){toast("Không cập nhật được trạng thái Robux: "+error.message);await loadAdminDashboard();return;}
+ toast("Đã cập nhật trạng thái đơn Robux.");await loadAdminDashboard();
 });
 
 function routePages(){
