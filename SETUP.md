@@ -36,3 +36,22 @@ Có thể deploy static site lên hosting hỗ trợ HTML/JS (ví dụ Cloudflar
 - Không sửa số dư trực tiếp từ trình duyệt.
 - Gán quyền admin bằng SQL an toàn, không cho phép khách tự đổi role.
 - Không xem giao diện demo là bằng chứng thanh toán thật.
+
+
+## 3. Nạp thẻ cào TSR (NapTheSieuRe)
+1. Chạy migration `supabase/migrations/20261220_tsr_card_topups.sql` trong Supabase SQL Editor sau khi đã chạy `supabase/schema.sql`.
+2. Đặt Edge Function secrets (không commit vào GitHub, không gửi qua chat):
+   - `TSR_PARTNER_ID` = Partner ID của Merchant.
+   - `TSR_PARTNER_KEY` = Partner Key (bí mật).
+   - `TSR_API_URL` = `https://napthesieure.vn/chargingws/v2`.
+   - `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` = thông tin project tương ứng. Supabase thường đã cung cấp hai biến đầu/cuối hệ thống; xác nhận trong Edge Function Secrets.
+3. Deploy hai Edge Functions: `tsr-submit` và `tsr-callback`. Ví dụ dùng Supabase CLI:
+   ```bash
+   supabase functions deploy tsr-submit
+   supabase functions deploy tsr-callback --no-verify-jwt
+   ```
+   File `supabase/config.toml` cũng đặt `verify_jwt=false` riêng cho callback. Callback công khai nhưng chỉ xử lý dữ liệu có chữ ký MD5 hợp lệ.
+4. Trong Merchant TSR, đặt Callback URL (GET) là:
+   `https://rmeaxqlxldwkojxlyxmf.supabase.co/functions/v1/tsr-callback`
+5. Chỉ bật API sau khi TSR kích hoạt Merchant và đã thử callback thực tế. Function không lưu PIN/serial thẻ; chỉ lưu mã yêu cầu, nhà mạng, mệnh giá khai báo, trạng thái và số tiền thực nhận. Cộng ví được thực hiện trong transaction có khóa hàng và chỉ một lần cho mỗi request_id.
+6. Trước khi mở nạp thật, xác nhận với TSR rằng callback sử dụng `callback_sign = md5(partner_key + code + serial)`, có trường `request_id`, `status`, và trường số tiền thực nhận (`receive_amount` / `amount` / `value`). Nếu payload thực tế khác tài liệu, cần điều chỉnh mapping trước khi bật.
