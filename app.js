@@ -29,7 +29,7 @@ async function loadWallet() {
 }
 async function loadProducts() {
   if (!supabase) { $("product-grid").innerHTML = '<div class="empty">Website đã có giao diện. Hãy cấu hình Supabase trong config.js và chạy supabase/schema.sql để tải sản phẩm.</div>'; return; }
-  const { data, error } = await supabase.from("products").select("id,name,description,price,category,active").eq("active",true).order("created_at",{ascending:false});
+  const { data, error } = await supabase.from("products").select("id,name,description,price,category,active,image_url").eq("active",true).order("created_at",{ascending:false});
   if (error) { $("product-grid").innerHTML = '<div class="empty">Không tải được sản phẩm. Kiểm tra schema và quyền truy cập Supabase.</div>'; return; }
   products = data || []; renderProducts();
 }
@@ -38,7 +38,7 @@ function renderProducts() {
   $("product-grid").innerHTML = list.length ? list.map(p => {
     const icon = p.category === "robux" ? "R$" : p.category === "service" ? "⚡" : "✦";
     const tag = p.category === "robux" ? "ROBUX" : p.category === "service" ? "CÀY THUÊ" : "SẢN PHẨM";
-    return '<article class="product"><div class="product-top"><div class="product-icon">'+icon+'</div><span class="pill">'+tag+'</span></div><h3>'+escapeHtml(p.name)+'</h3><p>'+escapeHtml(p.description || "Sản phẩm tại ANBUI STORE.")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn btn-primary buy-btn" data-buy="'+p.id+'">Đặt mua</button></div></article>';
+    return '<article class="product"><div class="product-image-wrap">'+(p.image_url?'<img class="product-image" src="'+escapeHtml(p.image_url)+'" alt="'+escapeHtml(p.name)+'" loading="lazy">':'<div class="product-image-fallback product-fallback-'+p.category+'"><span>'+icon+'</span><small>ANBUI · ROBLOX</small></div>')+'<span class="product-image-tag">'+tag+'</span></div><div class="product-content"><h3>'+escapeHtml(p.name)+'</h3><p>'+escapeHtml(p.description || "Sản phẩm tại ANBUI STORE.")+'</p><div class="product-bottom"><span class="price">'+money(p.price)+'</span><button class="btn btn-primary buy-btn" data-buy="'+p.id+'">Đặt mua</button></div></div></article>';
   }).join("") : '<div class="empty">Chưa có sản phẩm trong danh mục này.</div>';
 }
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
@@ -142,14 +142,14 @@ loadProducts();
 let adminUsersCache=[], adminOrdersCache=[], adminProductsCache=[];
 function renderAdminProducts(){
  const host=$("admin-products"); if(!host)return;
- host.innerHTML=adminProductsCache.length?'<table class="admin-table"><thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>'+adminProductsCache.map(p=>'<tr><td><b>'+escapeHtml(p.name)+'</b><br><small>'+escapeHtml(p.description||"")+'</small></td><td>'+escapeHtml(p.category)+'</td><td>'+money(p.price)+'</td><td>'+(p.active?'<span class="admin-role">Đang bán</span>':'<span class="muted">Đã ẩn</span>')+'</td><td><button type="button" class="btn btn-outline" data-edit-product="'+p.id+'">Sửa</button><button type="button" class="btn btn-outline" data-toggle-product="'+p.id+'">'+(p.active?'Ẩn':'Hiện')+'</button><button type="button" class="btn btn-danger" data-delete-product="'+p.id+'">Xóa</button></td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có sản phẩm. Hãy thêm sản phẩm đầu tiên.</p>';
+ host.innerHTML=adminProductsCache.length?'<table class="admin-table"><thead><tr><th>Ảnh</th><th>Sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>'+adminProductsCache.map(p=>'<tr><td>'+(p.image_url?'<img class="admin-product-thumb" src="'+escapeHtml(p.image_url)+'" alt="" loading="lazy">':'<span class="admin-product-thumb admin-product-thumb-empty">A</span>')+'</td><td><b>'+escapeHtml(p.name)+'</b><br><small>'+escapeHtml(p.description||"")+'</small></td><td>'+escapeHtml(p.category)+'</td><td>'+money(p.price)+'</td><td>'+(p.active?'<span class="admin-role">Đang bán</span>':'<span class="muted">Đã ẩn</span>')+'</td><td><button type="button" class="btn btn-outline" data-edit-product="'+p.id+'">Sửa</button><button type="button" class="btn btn-outline" data-toggle-product="'+p.id+'">'+(p.active?'Ẩn':'Hiện')+'</button><button type="button" class="btn btn-danger" data-delete-product="'+p.id+'">Xóa</button></td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có sản phẩm. Hãy thêm sản phẩm đầu tiên.</p>';
 }
 function resetAdminProductForm(){
- $("admin-product-form")?.reset(); $("admin-product-id").value=""; $("admin-product-active").checked=true; $("admin-product-form-title").textContent="Thêm sản phẩm mới"; $("admin-product-result").classList.add("hidden");
+ $("admin-product-form")?.reset(); $("admin-product-id").value=""; $("admin-product-image").value=""; $("admin-product-image-preview").textContent="Xem trước ảnh sản phẩm"; $("admin-product-active").checked=true; $("admin-product-form-title").textContent="Thêm sản phẩm mới"; $("admin-product-result").classList.add("hidden");
 }
 async function loadAdminProducts(){
  const host=$("admin-products"); if(!host||!supabase||currentRole!=="admin")return;
- const {data,error}=await supabase.from("products").select("id,name,description,price,category,active,created_at").order("created_at",{ascending:false});
+ const {data,error}=await supabase.from("products").select("id,name,description,price,category,active,image_url,created_at").order("created_at",{ascending:false});
  if(error){host.innerHTML='<p class="notice">Không tải được sản phẩm: '+escapeHtml(error.message)+'</p>';return;}
  adminProductsCache=data||[];renderAdminProducts();
 }
@@ -187,10 +187,12 @@ async function loadAdminDashboard(){
  if(ordersRes.error){$("admin-all-orders").innerHTML='<p class="notice">Không tải được đơn hàng: '+escapeHtml(ordersRes.error.message)+'</p>';$("admin-robux-orders").innerHTML='<p class="muted">Không tải được đơn Robux.</p>';return;}
  adminOrdersCache=(ordersRes.data||[]).map(o=>({...o,customer_email:o.profiles?.email||""}));renderAdminOrders();
 }
+function updateAdminImagePreview(){const host=$("admin-product-image-preview"),url=$("admin-product-image")?.value.trim();if(!host)return;host.innerHTML=url?'<img src="'+escapeHtml(url)+'" alt="Xem trước ảnh">':'Xem trước ảnh sản phẩm';}
+$("admin-product-image")?.addEventListener("input",updateAdminImagePreview);
 $("admin-product-form")?.addEventListener("submit",async e=>{
  e.preventDefault(); if(currentRole!=="admin")return notice("admin-product-result","Không có quyền quản trị.");
  const id=$("admin-product-id").value||null;
- const payload={name:$("admin-product-name").value.trim(),description:$("admin-product-description").value.trim(),category:$("admin-product-category").value,price:Number($("admin-product-price").value),active:$("admin-product-active").checked};
+ const payload={name:$("admin-product-name").value.trim(),description:$("admin-product-description").value.trim(),category:$("admin-product-category").value,price:Number($("admin-product-price").value),image_url:$("admin-product-image").value.trim()||null,active:$("admin-product-active").checked};
  if(!payload.name||!Number.isSafeInteger(payload.price)||payload.price<1||payload.price>50000000)return notice("admin-product-result","Tên hoặc giá sản phẩm không hợp lệ.");
  const request=id?supabase.from("products").update(payload).eq("id",id):supabase.from("products").insert(payload);
  const {error}=await request;
@@ -201,7 +203,7 @@ $("admin-product-form")?.addEventListener("submit",async e=>{
 $("admin-product-cancel")?.addEventListener("click",resetAdminProductForm);
 $("admin-products")?.addEventListener("click",async e=>{
  const edit=e.target.closest("[data-edit-product]"),toggle=e.target.closest("[data-toggle-product]"),del=e.target.closest("[data-delete-product]");
- if(edit){const p=adminProductsCache.find(x=>x.id===edit.dataset.editProduct);if(!p)return;$("admin-product-id").value=p.id;$("admin-product-name").value=p.name;$("admin-product-description").value=p.description||"";$("admin-product-category").value=p.category;$("admin-product-price").value=p.price;$("admin-product-active").checked=!!p.active;$("admin-product-form-title").textContent="Chỉnh sửa sản phẩm";$("admin-product-name").focus();return;}
+ if(edit){const p=adminProductsCache.find(x=>x.id===edit.dataset.editProduct);if(!p)return;$("admin-product-id").value=p.id;$("admin-product-name").value=p.name;$("admin-product-description").value=p.description||"";$("admin-product-image").value=p.image_url||"";updateAdminImagePreview();$("admin-product-category").value=p.category;$("admin-product-price").value=p.price;$("admin-product-active").checked=!!p.active;$("admin-product-form-title").textContent="Chỉnh sửa sản phẩm";$("admin-product-name").focus();return;}
  if(toggle){const p=adminProductsCache.find(x=>x.id===toggle.dataset.toggleProduct);if(!p)return;const {error}=await supabase.from("products").update({active:!p.active}).eq("id",p.id);if(error){toast("Không đổi được trạng thái: "+error.message);return;}toast(p.active?"Đã ẩn sản phẩm.":"Đã hiển thị sản phẩm.");await Promise.all([loadAdminProducts(),loadProducts()]);return;}
  if(del){const p=adminProductsCache.find(x=>x.id===del.dataset.deleteProduct);if(!p||!confirm('Xóa sản phẩm "'+p.name+'"?'))return;
   const {count,error:countError}=await supabase.from("orders").select("id",{count:"exact",head:true}).eq("product_id",p.id);
