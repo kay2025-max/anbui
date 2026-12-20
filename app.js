@@ -250,6 +250,21 @@ $("admin-product-form")?.addEventListener("submit",async e=>{
  notice("admin-product-result",id?"Đã cập nhật sản phẩm.":"Đã thêm sản phẩm mới.");
  resetAdminProductForm(); await Promise.all([loadAdminProducts(),loadProducts()]);
 });
+$("account-listing-form")?.addEventListener("submit",async e=>{
+ e.preventDefault();if(currentRole!=="admin")return notice("account-listing-result","Không có quyền quản trị.");
+ const name=$("listing-name").value.trim(),price=Number($("listing-price").value),username=$("listing-username").value.trim(),password=$("listing-password").value;
+ if(!name||!Number.isSafeInteger(price)||price<1||price>50000000||username.length<3||username.length>32||!password)return notice("account-listing-result","Vui lòng kiểm tra tên, giá, username và mật khẩu.");
+ const submit=e.currentTarget.querySelector('button[type="submit"]');submit.disabled=true;submit.textContent="Đang đăng acc...";
+ try{
+  const {data:product,error:productError}=await supabase.from("products").insert({name,description:$("listing-description").value.trim(),category:"account",price,image_url:$("listing-image").value.trim()||null,active:true}).select("id").single();
+  if(productError)throw productError;
+  const {error:stockError}=await supabase.from("account_inventory").insert({product_id:product.id,username,password,status:"available"});
+  if(stockError){await supabase.from("products").update({active:false}).eq("id",product.id);throw stockError;}
+  notice("account-listing-result","Đã đăng acc lên shop. Khi khách mua, hệ thống tự giao tài khoản này.");
+  e.currentTarget.reset();await Promise.all([loadAdminProducts(),loadProducts()]);
+ }catch(err){notice("account-listing-result","Không đăng được acc: "+(err.message||String(err)));}
+ finally{submit.disabled=false;submit.textContent="Đăng acc lên shop";}
+});
 $("account-stock-form")?.addEventListener("submit",async e=>{
  e.preventDefault();if(currentRole!=="admin")return notice("account-stock-result","Không có quyền quản trị.");
  const productId=$("account-stock-product").value;
