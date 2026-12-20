@@ -20,7 +20,8 @@ async function setSession(user) {
   if (user) { renderProfile(user); loadWallet(); loadOrders(); await loadRole(); }
   else { currentRole="customer"; $("admin-nav").classList.add("hidden"); $("wallet-label").textContent = "Ví: —"; $("orders-list").innerHTML = '<p class="muted">Đăng nhập để xem đơn hàng.</p>'; $("profile-name").textContent="Chưa đăng nhập"; $("profile-email").textContent="Đăng nhập để xem thông tin."; $("account-balance").textContent="—"; }
 }
-async function loadRole(){ if(!supabase||!currentUser)return; const {data,error}=await supabase.from("profiles").select("role").eq("id",currentUser.id).single(); currentRole=error?"customer":data.role; $("admin-nav").classList.toggle("hidden",currentRole!=="admin"); if(location.hash==="#admin"&&currentRole!=="admin")location.hash="#home"; }\nfunction renderProfile(user) { const m=user.user_metadata||{}; $("profile-name").textContent=m.full_name||m.name||user.email?.split("@")[0]||"Thành viên"; $("profile-email").textContent=user.email||""; $("profile-avatar").src=m.avatar_url||m.picture||"https://www.gravatar.com/avatar/?d=mp"; }
+async function loadRole(){ if(!supabase||!currentUser)return; const {data,error}=await supabase.from("profiles").select("role").eq("id",currentUser.id).single(); currentRole=error?"customer":data.role; $("admin-nav").classList.toggle("hidden",currentRole!=="admin"); if(location.hash==="#admin"&&currentRole!=="admin")location.hash="#home"; }
+function renderProfile(user) { const m=user.user_metadata||{}; $("profile-name").textContent=m.full_name||m.name||user.email?.split("@")[0]||"Thành viên"; $("profile-email").textContent=user.email||""; $("profile-avatar").src=m.avatar_url||m.picture||"https://www.gravatar.com/avatar/?d=mp"; }
 async function loadWallet() {
   if (!supabase || !currentUser) return;
   const { data, error } = await supabase.from("profiles").select("wallet_balance").eq("id", currentUser.id).single();
@@ -84,7 +85,7 @@ $("order-form").addEventListener("submit",async e=>{
 $("year").textContent=new Date().getFullYear();
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{hideModal("auth-modal");hideModal("order-modal");}));
 if(supabase){
-  supabase.auth.onAuthStateChange((_event,session)=>setSession(session?.user||null));
+  supabase.auth.onAuthStateChange((_event,session)=>{ setTimeout(()=>{ void setSession(session?.user||null); },0); });
   supabase.auth.getSession().then(({data})=>setSession(data.session?.user||null));
 }
 loadProducts();
