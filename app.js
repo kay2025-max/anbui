@@ -139,7 +139,21 @@ if(supabase){
 loadProducts();
 
 
-let adminUsersCache=[], adminOrdersCache=[];
+let adminUsersCache=[], adminOrdersCache=[], adminProductsCache=[];
+function renderAdminProducts(){
+ const host=$("admin-products"); if(!host)return;
+ host.innerHTML=adminProductsCache.length?'<table class="admin-table"><thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>'+adminProductsCache.map(p=>'<tr><td><b>'+escapeHtml(p.name)+'</b><br><small>'+escapeHtml(p.description||"")+'</small></td><td>'+escapeHtml(p.category)+'</td><td>'+money(p.price)+'</td><td>'+(p.active?'<span class="admin-role">Đang bán</span>':'<span class="muted">Đã ẩn</span>')+'</td><td><button type="button" class="btn btn-outline" data-edit-product="'+p.id+'">Sửa</button><button type="button" class="btn btn-outline" data-toggle-product="'+p.id+'">'+(p.active?'Ẩn':'Hiện')+'</button><button type="button" class="btn btn-danger" data-delete-product="'+p.id+'">Xóa</button></td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có sản phẩm. Hãy thêm sản phẩm đầu tiên.</p>';
+}
+function resetAdminProductForm(){
+ $("admin-product-form")?.reset(); $("admin-product-id").value=""; $("admin-product-active").checked=true; $("admin-product-form-title").textContent="Thêm sản phẩm mới"; $("admin-product-result").classList.add("hidden");
+}
+async function loadAdminProducts(){
+ const host=$("admin-products"); if(!host||!supabase||currentRole!=="admin")return;
+ const {data,error}=await supabase.from("products").select("id,name,description,price,category,active,created_at").order("created_at",{ascending:false});
+ if(error){host.innerHTML='<p class="notice">Không tải được sản phẩm: '+escapeHtml(error.message)+'</p>';return;}
+ adminProductsCache=data||[];renderAdminProducts();
+}
+
 const statusLabel={pending:"Chờ xử lý",processing:"Đang xử lý",completed:"Hoàn thành",cancelled:"Đã hủy",refunded:"Đã hoàn tiền"};
 function adminStatusOptions(status,id){return '<select class="admin-status-select" data-order-status="'+id+'">'+Object.entries(statusLabel).map(([v,l])=>'<option value="'+v+'" '+(v===status?'selected':'')+'>'+l+'</option>').join("")+'</select>';}
 function renderAdminOrders(){
@@ -164,6 +178,7 @@ async function loadAdminDashboard(){
  if(!supabase||!currentUser||currentRole!=="admin")return;
  $("admin-all-orders").innerHTML='<p class="muted">Đang tải đơn hàng…</p>';
  $("admin-users").innerHTML='<p class="muted">Đang tải tài khoản…</p>';
+ await loadAdminProducts();
  const [usersRes,ordersRes]=await Promise.all([
   supabase.from("profiles").select("id,email,display_name,role,wallet_balance,created_at").order("created_at",{ascending:false}).limit(500),
   supabase.from("orders").select("id,user_id,product_name,amount,status,created_at,roblox_username,category,profiles(email)").order("created_at",{ascending:false}).limit(500)
@@ -172,6 +187,30 @@ async function loadAdminDashboard(){
  if(ordersRes.error){$("admin-all-orders").innerHTML='<p class="notice">Không tải được đơn hàng: '+escapeHtml(ordersRes.error.message)+'</p>';$("admin-robux-orders").innerHTML='<p class="muted">Không tải được đơn Robux.</p>';return;}
  adminOrdersCache=(ordersRes.data||[]).map(o=>({...o,customer_email:o.profiles?.email||""}));renderAdminOrders();
 }
+$("admin-product-form")?.addEventListener("submit",async e=>{
+ e.preventDefault(); if(currentRole!=="admin")return notice("admin-product-result","Không có quyền quản trị.");
+ const id=$("admin-product-id").value||null;
+ const payload={name:$("admin-product-name").value.trim(),description:$("admin-product-description").value.trim(),category:$("admin-product-category").value,price:Number($("admin-product-price").value),active:$("admin-product-active").checked};
+ if(!payload.name||!Number.isSafeInteger(payload.price)||payload.price<1||payload.price>50000000)return notice("admin-product-result","Tên hoặc giá sản phẩm không hợp lệ.");
+ const request=id?supabase.from("products").update(payload).eq("id",id):supabase.from("products").insert(payload);
+ const {error}=await request;
+ if(error)return notice("admin-product-result","Không lưu được sản phẩm: "+error.message);
+ notice("admin-product-result",id?"Đã cập nhật sản phẩm.":"Đã thêm sản phẩm mới.");
+ resetAdminProductForm(); await Promise.all([loadAdminProducts(),loadProducts()]);
+});
+$("admin-product-cancel")?.addEventListener("click",resetAdminProductForm);
+$("admin-products")?.addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-edit-product]"),toggle=e.target.closest("[data-toggle-product]"),del=e.target.closest("[data-delete-product]");
+ if(edit){const p=adminProductsCache.find(x=>x.id===edit.dataset.editProduct);if(!p)return;$("admin-product-id").value=p.id;$("admin-product-name").value=p.name;$("admin-product-description").value=p.description||"";$("admin-product-category").value=p.category;$("admin-product-price").value=p.price;$("admin-product-active").checked=!!p.active;$("admin-product-form-title").textContent="Chỉnh sửa sản phẩm";$("admin-product-name").focus();return;}
+ if(toggle){const p=adminProductsCache.find(x=>x.id===toggle.dataset.toggleProduct);if(!p)return;const {error}=await supabase.from("products").update({active:!p.active}).eq("id",p.id);if(error){toast("Không đổi được trạng thái: "+error.message);return;}toast(p.active?"Đã ẩn sản phẩm.":"Đã hiển thị sản phẩm.");await Promise.all([loadAdminProducts(),loadProducts()]);return;}
+ if(del){const p=adminProductsCache.find(x=>x.id===del.dataset.deleteProduct);if(!p||!confirm('Xóa sản phẩm "'+p.name+'"?'))return;
+  const {count,error:countError}=await supabase.from("orders").select("id",{count:"exact",head:true}).eq("product_id",p.id);
+  if(countError){toast("Không kiểm tra được lịch sử đơn: "+countError.message);return;}
+  const result=count>0?await supabase.from("products").update({active:false}).eq("id",p.id):await supabase.from("products").delete().eq("id",p.id);
+  if(result.error){toast("Không xóa được sản phẩm: "+result.error.message);return;}
+  toast(count>0?"Sản phẩm đã có đơn hàng nên được ẩn để giữ lịch sử.":"Đã xóa sản phẩm.");await Promise.all([loadAdminProducts(),loadProducts()]);
+ }
+});
 $("admin-refresh")?.addEventListener("click",loadAdminDashboard);
 $("admin-user-search")?.addEventListener("input",renderAdminUsers);
 $("admin-order-search")?.addEventListener("input",renderAdminOrders);
