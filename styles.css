@@ -502,3 +502,26 @@ footer{margin-top:40px;padding:35px max(calc((100% - 1216px)/2),24px);border-top
 /* Profile avatar upload + QR payment review */
 .profile-avatar-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}.profile-avatar-wrap img{width:76px!important;height:76px!important;border-radius:22px!important;object-fit:cover;border:2px solid #8b7cff}.avatar-upload-btn{display:inline-flex;align-items:center;justify-content:center;padding:7px 10px;border:1px solid #8172ff66;border-radius:8px;background:#8172ff18;color:#d9d4ff;font-size:9px;font-weight:700;cursor:pointer;white-space:nowrap}.avatar-upload-btn:hover{background:#8172ff35}.admin-table input.admin-search{min-width:175px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#0b1220;color:white;font:10px 'Be Vietnam Pro',sans-serif}.admin-table td{vertical-align:middle}
 @media(max-width:700px){.profile-avatar-wrap{align-items:flex-start}.profile-card{grid-template-columns:1fr 1fr}.profile-info{min-width:0}}
+
+/* Cleaner premium storefront and coupon checkout */
+:root{--bg:#080b13;--panel:#111827;--line:#27344b;--blue:#8b7cff;--cyan:#61e5e9}
+body{background:radial-gradient(ellipse at 50% -22%,#27365b 0,transparent 43%),#080b13}
+.topbar{min-height:70px;border-bottom-color:#ffffff12}
+.hero-showcase{max-width:1240px;border:1px solid #ffffff12;border-radius:26px;overflow:hidden;margin:28px auto 45px;box-shadow:0 28px 90px #0006}
+.section{max-width:1200px}
+.product-grid{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:20px}
+.product{background:linear-gradient(155deg,#18243a,#0f1726);border-color:#ffffff17;border-radius:19px;overflow:hidden}
+.product-image-wrap{border-radius:14px;overflow:hidden}
+.product-content h3{font-size:16px;letter-spacing:-.02em}
+.filter{border-radius:999px;padding:10px 16px}
+.filter.active{background:linear-gradient(110deg,#8172ff,#42cdd9);color:#07101b;border-color:transparent}
+.admin-block{padding:25px;border:1px solid #ffffff12;border-radius:20px;background:#ffffff04;margin:22px 0}
+.admin-block>.section-head{margin-bottom:20px}
+.admin-subnav{border-radius:14px;padding:12px}
+.coupon-entry{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;margin:15px 0}
+.coupon-entry label{margin:0!important}
+.coupon-entry input{display:block;width:100%;margin-top:8px;padding:12px;background:#0b1220;border:1px solid var(--line);border-radius:9px;color:white;font:12px 'Be Vietnam Pro',sans-serif}
+.order-summary{padding:14px 16px;border:1px solid #ffffff16;border-radius:12px;background:#ffffff06;margin:15px 0}
+.order-summary>div{display:flex;justify-content:space-between;padding:7px 0;color:var(--muted);font-size:12px}
+.order-summary b{color:#f5f7ff}.order-summary .order-total{border-top:1px solid #ffffff18;margin-top:6px;padding-top:13px;color:white;font-weight:800}.order-summary .order-total b{color:var(--cyan);font-size:17px}
+@media(max-width:650px){.hero-showcase{margin:12px 14px 30px;border-radius:18px}.coupon-entry{grid-template-columns:1fr}.admin-block{padding:16px}.product-grid{grid-template-columns:1fr}}
