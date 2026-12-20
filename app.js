@@ -87,3 +87,13 @@ if(supabase){
   supabase.auth.getSession().then(({data})=>setSession(data.session?.user||null));
 }
 loadProducts();
+
+function routePages(){
+ const id=(location.hash||"#home").slice(1);
+ const page=["home","deposit","account","orders"].includes(id)?id:"home";
+ document.querySelector(".home-page")?.classList.toggle("active",page==="home");
+ document.querySelectorAll(".page-section").forEach(x=>x.classList.toggle("active",x.id===page));
+ document.querySelectorAll(".main-nav a").forEach(x=>x.classList.toggle("active",x.getAttribute("href")==="#"+page));
+}
+window.addEventListener("hashchange",routePages);routePages();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-amount]");if(b)document.getElementById("deposit-amount").value=b.dataset.amount;});
