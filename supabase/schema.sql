@@ -19,6 +19,7 @@ create table if not exists public.products (
   category text not null check (category in ('item','robux','service')),
   price bigint not null check (price > 0),
   active boolean not null default true,
+  image_url text,
   created_at timestamptz not null default now()
 );
 
