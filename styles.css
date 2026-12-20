@@ -437,7 +437,7 @@ footer{margin-top:40px;padding:35px max(calc((100% - 1216px)/2),24px);border-top
 .hero-proof{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
 .hero-proof span{padding:10px 13px;border:1px solid #ffffff19;border-radius:12px;background:#ffffff08;color:#b9c4da;font-size:10px}
 .hero-proof b{color:#8ce9e9;margin-right:6px}
-.hero-visual{position:relative;min-height:390px;overflow:hidden;border:1px solid #a99aff55;border-radius:28px;background-image:linear-gradient(90deg,#080c17d9 0%,#080c1730 55%,#080c1720 100%),url('https://cdn.gameboost.com/cdn-cgi/image/format%3Dauto%2Cwidth%3D1200/https%3A/cdn.gameboost.com/games/roblox/banner/default.webp');background-position:center;background-size:cover;box-shadow:0 30px 90px #0008}
+.hero-visual{position:relative;min-height:390px;overflow:hidden;border:1px solid #a99aff55;border-radius:28px;background-image:linear-gradient(90deg,#080c17d9 0%,#080c1730 55%,#080c1720 100%),url('https://cdn.gameboost.com/cdn-cgi/image/format%3Dauto%2Cwidth%3D900/https%3A/cdn.gameboost.com/games/roblox/banner/default.webp');background-position:center;background-size:cover;box-shadow:0 30px 90px #0008}
 .hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080c17e8,transparent 65%),linear-gradient(135deg,#776bff30,transparent 45%);pointer-events:none}
 .hero-visual-shade{position:absolute;inset:0;background:radial-gradient(circle at 75% 28%,#8c7cff22,transparent 38%)}
 .hero-visual-caption{position:absolute;z-index:1;left:30px;bottom:34px;display:flex;flex-direction:column;gap:9px}
@@ -470,3 +470,9 @@ footer{margin-top:40px;padding:35px max(calc((100% - 1216px)/2),24px);border-top
 .admin-grid>.panel{border-color:#ffffff24;background:linear-gradient(145deg,#1b2440,#101629)}
 @media(max-width:900px){.hero-showcase{grid-template-columns:1fr;gap:18px;padding:50px 22px 35px}.hero-visual{min-height:330px}.hero-proof{margin-top:20px}}
 @media(max-width:650px){.hero-showcase{padding:38px 18px 28px}.hero-visual{min-height:270px;border-radius:20px}.hero-visual-caption{left:19px;bottom:22px}.hero-floating-card{right:10px;top:10px;font-size:8px}.product-image-wrap{height:185px}.product-content{padding:17px}.product-content .product-bottom{align-items:center;flex-direction:row}.admin-section>.section-head:after{font-size:8px}}
+
+.admin-subnav{position:sticky;top:82px;z-index:8;display:flex;gap:8px;overflow-x:auto;padding:13px 0;margin:0 4px 28px;border-bottom:1px solid #ffffff18;background:#11182cf2;backdrop-filter:blur(14px);scrollbar-width:thin}
+.admin-subnav a{flex:0 0 auto;padding:10px 14px;border:1px solid #ffffff18;border-radius:10px;background:#ffffff07;color:#b9c5dc;font-size:10px;font-weight:800;transition:.2s}
+.admin-subnav a:hover{border-color:#8b7cff99;background:#8b7cff1c;color:white}
+.admin-block[id],.admin-grid[id]{scroll-margin-top:145px}
+@media(max-width:760px){.admin-subnav{top:112px;margin-bottom:20px}.admin-subnav a{padding:9px 11px}}
