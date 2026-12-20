@@ -53,13 +53,59 @@ function updateAuthMode() { $("auth-title").textContent = authMode === "signin" 
 $("open-auth").addEventListener("click",openAuth);
 $("sign-out").addEventListener("click",async()=>{await supabase?.auth.signOut();setSession(null);toast("Đã đăng xuất.");});
 $("toggle-auth").addEventListener("click",()=>{authMode=authMode==="signin"?"signup":"signin";updateAuthMode();});
-$("auth-form").addEventListener("submit",async e=>{
-  e.preventDefault(); if (!supabase) return notice("auth-message","Chưa cấu hình Supabase.");
-  const email=$("auth-email").value.trim(),password=$("auth-password").value;
-  const result=authMode==="signin"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});
-  if(result.error)return notice("auth-message",result.error.message);
-  if(authMode==="signup"&&!result.data.session)return notice("auth-message","Đã tạo tài khoản. Hãy xác nhận email rồi đăng nhập.");
-  hideModal("auth-modal");setSession(result.data.user);toast("Đăng nhập thành công.");
+$("auth-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!supabase) return notice("auth-message", "Website chưa được cấu hình Supabase.");
+
+  const email = $("auth-email").value.trim().toLowerCase();
+  const password = $("auth-password").value;
+  const message = $("auth-message");
+  message.textContent = "";
+  message.classList.add("hidden");
+
+  if (!email || !password) return notice("auth-message", "Vui lòng nhập email và mật khẩu.");
+  if (authMode === "signup" && password.length < 6) {
+    return notice("auth-message", "Mật khẩu cần có ít nhất 6 ký tự.");
+  }
+
+  const submit = $("auth-submit");
+  submit.disabled = true;
+  const originalText = submit.textContent;
+  submit.textContent = authMode === "signin" ? "Đang đăng nhập…" : "Đang tạo tài khoản…";
+
+  try {
+    const result = authMode === "signin"
+      ? await supabase.auth.signInWithPassword({ email, password })
+      : await supabase.auth.signUp({ email, password, options: { data: { name: email.split("@")[0] } } });
+
+    if (result.error) {
+      const raw = result.error.message || "";
+      const friendly = /invalid login credentials/i.test(raw)
+        ? "Email hoặc mật khẩu không đúng. Nếu vừa đăng ký, hãy kiểm tra xác nhận email hoặc tắt Confirm email trong Supabase."
+        : /already registered|user already registered/i.test(raw)
+          ? "Email này đã có tài khoản. Hãy chuyển sang Đăng nhập."
+          : /password/i.test(raw)
+            ? "Mật khẩu chưa hợp lệ. Hãy dùng ít nhất 6 ký tự."
+            : raw;
+      return notice("auth-message", friendly);
+    }
+
+    if (authMode === "signup" && !result.data.session) {
+      return notice("auth-message", "Tạo tài khoản thành công nhưng Supabase vẫn yêu cầu xác nhận email. Hãy tắt Authentication → Sign In / Providers → Email → Confirm email để đăng nhập tự động.");
+    }
+
+    const user = result.data.user || result.data.session?.user;
+    if (!user) return notice("auth-message", "Không lấy được thông tin tài khoản. Vui lòng thử lại.");
+
+    await setSession(user);
+    hideModal("auth-modal");
+    toast(authMode === "signup" ? "Đăng ký và đăng nhập thành công!" : "Đăng nhập thành công!");
+  } catch (err) {
+    notice("auth-message", err.message || "Có lỗi kết nối. Vui lòng thử lại.");
+  } finally {
+    submit.disabled = false;
+    submit.textContent = originalText;
+  }
 });
 $("google-auth").addEventListener("click",async()=>{if(!supabase)return notice("auth-message","Chưa cấu hình Supabase.");const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});if(error)notice("auth-message",error.message);});
 $("deposit-form").addEventListener("submit",async e=>{
