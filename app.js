@@ -204,7 +204,7 @@ function renderAdminUsers(){
  const term=($("admin-user-search")?.value||"").trim().toLowerCase();
  const rows=adminUsersCache.filter(u=>(u.email+" "+(u.display_name||"")+" "+u.role).toLowerCase().includes(term));
  $("admin-stat-users").textContent=adminUsersCache.length;
- $("admin-users").innerHTML=rows.length?'<table class="admin-table"><thead><tr><th>Email</th><th>Tên hiển thị</th><th>Vai trò</th><th>Số dư ví</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead><tbody>'+rows.map(u=>'<tr><td>'+escapeHtml(u.email||"—")+'</td><td>'+escapeHtml(u.display_name||"—")+'</td><td><span class="admin-role">'+escapeHtml(u.role)+'</span></td><td>'+money(u.wallet_balance)+'</td><td>'+new Date(u.created_at).toLocaleDateString("vi-VN")+'</td><td><button class="btn btn-outline admin-credit-user" data-credit-user="'+escapeHtml(u.email||"")+'">Cộng tiền</button></td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Không tìm thấy tài khoản.</p>';
+ $("admin-users").innerHTML=rows.length?'<table class="admin-table"><thead><tr><th>Email</th><th>Tên hiển thị</th><th>Vai trò</th><th>Số dư ví</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead><tbody>'+rows.map(u=>'<tr><td>'+escapeHtml(u.email||"—")+'</td><td>'+escapeHtml(u.display_name||"—")+'</td><td><span class="admin-role">'+escapeHtml(u.role)+'</span></td><td>'+money(u.wallet_balance)+'</td><td>'+new Date(u.created_at).toLocaleDateString("vi-VN")+'</td><td><button class="btn btn-outline admin-credit-user" data-credit-user="'+escapeHtml(u.email||"")+'">Cộng tiền</button> <button class="btn btn-danger" data-debit-user="'+escapeHtml(u.email||"")+'">Trừ tiền</button></td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Không tìm thấy tài khoản.</p>';
 }
 async function loadAdminDashboard(){
  if(!supabase||!currentUser||currentRole!=="admin")return;
@@ -253,7 +253,7 @@ $("admin-products")?.addEventListener("click",async e=>{
 $("admin-refresh")?.addEventListener("click",loadAdminDashboard);
 $("admin-user-search")?.addEventListener("input",renderAdminUsers);
 $("admin-order-search")?.addEventListener("input",renderAdminOrders);
-$("admin-users")?.addEventListener("click",e=>{const b=e.target.closest("[data-credit-user]");if(!b)return;$("admin-credit-email").value=b.dataset.creditUser;$("admin-credit-amount").focus();});
+$("admin-users")?.addEventListener("click",e=>{const credit=e.target.closest("[data-credit-user]"),debit=e.target.closest("[data-debit-user]");if(credit){$("admin-credit-email").value=credit.dataset.creditUser;$("admin-credit-amount").focus();}if(debit){$("admin-debit-email").value=debit.dataset.debitUser;$("admin-debit-amount").focus();}});
 $("admin-manual-order-form")?.addEventListener("submit",async e=>{
  e.preventDefault();if(currentRole!=="admin")return notice("admin-order-result","Không có quyền quản trị.");
  const {data,error}=await supabase.rpc("admin_create_order",{p_email:$("admin-order-email").value.trim(),p_product_name:$("admin-order-product").value.trim(),p_category:$("admin-order-category").value,p_amount:Number($("admin-order-amount").value),p_roblox_username:$("admin-order-username").value.trim()||"Chưa cung cấp",p_note:$("admin-order-note").value.trim()});
@@ -286,7 +286,8 @@ function routePages(){
 window.addEventListener("hashchange",routePages);routePages();
 document.addEventListener("click",e=>{const b=e.target.closest("[data-amount]");if(b)document.getElementById("deposit-amount").value=b.dataset.amount;});
 
-$("admin-credit-form").addEventListener("submit",async e=>{e.preventDefault();if(currentRole!=="admin")return notice("admin-credit-result","Không có quyền quản trị.");const {data,error}=await supabase.rpc("admin_credit_wallet",{p_email:$("admin-credit-email").value.trim(),p_amount:Number($("admin-credit-amount").value),p_note:$("admin-credit-note").value.trim()});if(error)return notice("admin-credit-result",error.message);notice("admin-credit-result",data||"Đã cộng tiền.");});
+$("admin-credit-form").addEventListener("submit",async e=>{e.preventDefault();if(currentRole!=="admin")return notice("admin-credit-result","Không có quyền quản trị.");const {data,error}=await supabase.rpc("admin_credit_wallet",{p_email:$("admin-credit-email").value.trim(),p_amount:Number($("admin-credit-amount").value),p_note:$("admin-credit-note").value.trim()});if(error)return notice("admin-credit-result",error.message);notice("admin-credit-result",data||"Đã cộng tiền.");await loadAdminDashboard();});
+$("admin-debit-form").addEventListener("submit",async e=>{e.preventDefault();if(currentRole!=="admin")return notice("admin-debit-result","Không có quyền quản trị.");const email=$("admin-debit-email").value.trim(),amount=Number($("admin-debit-amount").value),note=$("admin-debit-note").value.trim();if(!confirm("Xác nhận trừ "+money(amount)+" khỏi ví "+email+"?"))return;const {data,error}=await supabase.rpc("admin_debit_wallet",{p_email:email,p_amount:amount,p_note:note});if(error)return notice("admin-debit-result",error.message);notice("admin-debit-result",data||"Đã trừ tiền.");e.currentTarget.reset();await loadAdminDashboard();});
 $("admin-seller-form").addEventListener("submit",async e=>{e.preventDefault();if(currentRole!=="admin")return notice("admin-seller-result","Không có quyền quản trị.");const {data,error}=await supabase.rpc("admin_set_seller",{p_email:$("admin-seller-email").value.trim()});if(error)return notice("admin-seller-result",error.message);notice("admin-seller-result",data||"Đã cấp quyền seller.");});
 
 
