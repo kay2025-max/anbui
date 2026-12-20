@@ -4,7 +4,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 const $ = (id) => document.getElementById(id);
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_");
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-let currentUser = null, products = [], authMode = "signin", selectedFilter = "all";
+let currentUser = null, products = [], authMode = "signin", selectedFilter = "all", currentRole = "customer";
 
 const money = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
 const toast = (message) => { $("toast").textContent = message; $("toast").classList.remove("hidden"); setTimeout(()=>$("toast").classList.add("hidden"),3500); };
@@ -12,15 +12,15 @@ const notice = (id, message) => { $(id).textContent = message; $(id).classList.r
 const showModal = (id) => $(id).classList.remove("hidden");
 const hideModal = (id) => $(id).classList.add("hidden");
 
-function setSession(user) {
+async function setSession(user) {
   currentUser = user;
   $("open-auth").classList.toggle("hidden", !!user);
   $("sign-out").classList.toggle("hidden", !user);
   $("wallet-label").textContent = user ? "Đang tải ví…" : "Ví: —";
-  if (user) { renderProfile(user); loadWallet(); loadOrders(); }
-  else { $("wallet-label").textContent = "Ví: —"; $("orders-list").innerHTML = '<p class="muted">Đăng nhập để xem đơn hàng.</p>'; $("profile-name").textContent="Chưa đăng nhập"; $("profile-email").textContent="Đăng nhập để xem thông tin."; $("account-balance").textContent="—"; }
+  if (user) { renderProfile(user); loadWallet(); loadOrders(); await loadRole(); }
+  else { currentRole="customer"; $("admin-nav").classList.add("hidden"); $("wallet-label").textContent = "Ví: —"; $("orders-list").innerHTML = '<p class="muted">Đăng nhập để xem đơn hàng.</p>'; $("profile-name").textContent="Chưa đăng nhập"; $("profile-email").textContent="Đăng nhập để xem thông tin."; $("account-balance").textContent="—"; }
 }
-function renderProfile(user) { const m=user.user_metadata||{}; $("profile-name").textContent=m.full_name||m.name||user.email?.split("@")[0]||"Thành viên"; $("profile-email").textContent=user.email||""; $("profile-avatar").src=m.avatar_url||m.picture||"https://www.gravatar.com/avatar/?d=mp"; }
+async function loadRole(){ if(!supabase||!currentUser)return; const {data,error}=await supabase.from("profiles").select("role").eq("id",currentUser.id).single(); currentRole=error?"customer":data.role; $("admin-nav").classList.toggle("hidden",currentRole!=="admin"); if(location.hash==="#admin"&&currentRole!=="admin")location.hash="#home"; }\nfunction renderProfile(user) { const m=user.user_metadata||{}; $("profile-name").textContent=m.full_name||m.name||user.email?.split("@")[0]||"Thành viên"; $("profile-email").textContent=user.email||""; $("profile-avatar").src=m.avatar_url||m.picture||"https://www.gravatar.com/avatar/?d=mp"; }
 async function loadWallet() {
   if (!supabase || !currentUser) return;
   const { data, error } = await supabase.from("profiles").select("wallet_balance").eq("id", currentUser.id).single();
@@ -91,10 +91,13 @@ loadProducts();
 
 function routePages(){
  const id=(location.hash||"#home").slice(1);
- const page=["home","deposit","account","orders"].includes(id)?id:"home";
+ const page=["home","deposit","account","orders",...(currentRole==="admin"?["admin"]:[])].includes(id)?id:"home";
  document.querySelector(".home-page")?.classList.toggle("active",page==="home");
  document.querySelectorAll(".page-section").forEach(x=>x.classList.toggle("active",x.id===page));
  document.querySelectorAll(".main-nav a").forEach(x=>x.classList.toggle("active",x.getAttribute("href")==="#"+page));
 }
 window.addEventListener("hashchange",routePages);routePages();
 document.addEventListener("click",e=>{const b=e.target.closest("[data-amount]");if(b)document.getElementById("deposit-amount").value=b.dataset.amount;});
+
+$("admin-credit-form").addEventListener("submit",async e=>{e.preventDefault();if(currentRole!=="admin")return notice("admin-credit-result","Không có quyền quản trị.");const {data,error}=await supabase.rpc("admin_credit_wallet",{p_email:$("admin-credit-email").value.trim(),p_amount:Number($("admin-credit-amount").value),p_note:$("admin-credit-note").value.trim()});if(error)return notice("admin-credit-result",error.message);notice("admin-credit-result",data||"Đã cộng tiền.");});
+$("admin-seller-form").addEventListener("submit",async e=>{e.preventDefault();if(currentRole!=="admin")return notice("admin-seller-result","Không có quyền quản trị.");const {data,error}=await supabase.rpc("admin_set_seller",{p_email:$("admin-seller-email").value.trim()});if(error)return notice("admin-seller-result",error.message);notice("admin-seller-result",data||"Đã cấp quyền seller.");});
