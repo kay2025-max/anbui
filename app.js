@@ -17,13 +17,14 @@ function setSession(user) {
   $("open-auth").classList.toggle("hidden", !!user);
   $("sign-out").classList.toggle("hidden", !user);
   $("wallet-label").textContent = user ? "Đang tải ví…" : "Ví: —";
-  if (user) { loadWallet(); loadOrders(); }
-  else { $("wallet-label").textContent = "Ví: —"; $("orders-list").innerHTML = '<p class="muted">Đăng nhập để xem đơn hàng.</p>'; }
+  if (user) { renderProfile(user); loadWallet(); loadOrders(); }
+  else { $("wallet-label").textContent = "Ví: —"; $("orders-list").innerHTML = '<p class="muted">Đăng nhập để xem đơn hàng.</p>'; $("profile-name").textContent="Chưa đăng nhập"; $("profile-email").textContent="Đăng nhập để xem thông tin."; $("account-balance").textContent="—"; }
 }
+function renderProfile(user) { const m=user.user_metadata||{}; $("profile-name").textContent=m.full_name||m.name||user.email?.split("@")[0]||"Thành viên"; $("profile-email").textContent=user.email||""; $("profile-avatar").src=m.avatar_url||m.picture||"https://www.gravatar.com/avatar/?d=mp"; }
 async function loadWallet() {
   if (!supabase || !currentUser) return;
   const { data, error } = await supabase.from("profiles").select("wallet_balance").eq("id", currentUser.id).single();
-  $("wallet-label").textContent = error ? "Ví: lỗi tải" : "Ví: " + money(data.wallet_balance);
+  $("wallet-label").textContent = error ? "Ví: lỗi tải" : "Ví: " + money(data.wallet_balance); $("account-balance").textContent=error?"Lỗi tải":money(data.wallet_balance);
 }
 async function loadProducts() {
   if (!supabase) { $("product-grid").innerHTML = '<div class="empty">Website đã có giao diện. Hãy cấu hình Supabase trong config.js và chạy supabase/schema.sql để tải sản phẩm.</div>'; return; }
@@ -66,7 +67,7 @@ $("deposit-form").addEventListener("submit",async e=>{
   const {data,error}=await supabase.rpc("create_deposit_request",{p_amount:amount});
   if(error)return notice("deposit-result",error.message);
   const d=Array.isArray(data)?data[0]:data;
-  notice("deposit-result","Mã nạp: "+d.deposit_code+" · Số tiền: "+money(amount)+". Chuyển khoản đúng số tiền và ghi đúng nội dung này. Hệ thống sẽ tự đối soát khi webhook ngân hàng hoạt động.");
+  notice("deposit-result","Đã tạo yêu cầu nạp "+money(amount)+". Mã chuyển khoản: "+d.deposit_code); $("payment-instructions").innerHTML="<b>Số tiền:</b> "+money(amount)+"<br><b>Nội dung chuyển khoản:</b> "+escapeHtml(d.deposit_code)+"<br><small>Chỉ cộng tiền sau khi webhook ngân hàng xác minh.</small>";
 });
 document.addEventListener("click",e=>{
   const close=e.target.closest("[data-close]");if(close){hideModal("auth-modal");hideModal("order-modal");}
