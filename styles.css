@@ -48,3 +48,28 @@ body{background:radial-gradient(ellipse at 50% -18%,#27365b 0,transparent 45%),v
 .panel select{display:block;width:100%;margin-top:8px;padding:12px;background:#0b1220;border:1px solid var(--line);border-radius:8px;color:white;font:12px 'Be Vietnam Pro',sans-serif}
 .tsr-panel small{display:block;line-height:1.7;margin-top:12px}
 @media(max-width:700px){.tsr-panel form{grid-template-columns:1fr}}
+
+
+/* Roblox marketplace refresh */
+:root{--bg:#090d19;--panel:#111a2b;--line:#293955;--text:#f5f7ff;--muted:#9baac2;--blue:#776bff;--cyan:#56dce8}
+.hero{min-height:430px;padding-top:58px;padding-bottom:42px}
+.hero-copy>p{font-size:14px;max-width:520px}
+.hero .trust span{padding:8px 11px;border:1px solid #ffffff16;border-radius:30px;background:#ffffff08}
+.stats{margin-bottom:38px}
+.section{padding-top:34px}
+.shop-tools{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+#product-search{width:min(100%,330px);padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:#0d1525;color:var(--text);font:12px 'Be Vietnam Pro',sans-serif;outline:none}
+#product-search:focus{border-color:#8172ff;box-shadow:0 0 0 3px #8172ff22}
+.filters{flex-wrap:wrap;justify-content:flex-end}
+.filter{font-size:11px;padding:10px 14px;border-radius:9px}
+.product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.product{position:relative;overflow:hidden;min-height:225px;padding:21px;background:linear-gradient(145deg,#17243a,#101827 70%);border-color:#344561}
+.product:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,#8272ff,#56dce8);opacity:.7}
+.product-icon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#343b75,#15516a);font-weight:900}
+.product h3{font-size:16px;line-height:1.45}
+.product p{font-size:12px}
+.product .pill{font-weight:800;letter-spacing:.06em}
+.callout{margin-top:12px}
+.compact{padding-top:20px}
+@media(max-width:850px){.shop-tools{align-items:flex-start;width:100%}.section-head{align-items:flex-start}.filters{justify-content:flex-start}}
+@media(max-width:650px){.hero{padding-top:42px}.product-grid{grid-template-columns:1fr}.shop-tools{gap:10px}#product-search{width:100%}.filters{width:100%}.filter{flex:1}.stats{margin-bottom:22px}}
