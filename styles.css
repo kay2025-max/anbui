@@ -437,7 +437,7 @@ footer{margin-top:40px;padding:35px max(calc((100% - 1216px)/2),24px);border-top
 .hero-proof{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
 .hero-proof span{padding:10px 13px;border:1px solid #ffffff19;border-radius:12px;background:#ffffff08;color:#b9c4da;font-size:10px}
 .hero-proof b{color:#8ce9e9;margin-right:6px}
-.hero-visual{position:relative;min-height:390px;overflow:hidden;border:1px solid #a99aff55;border-radius:28px;background-image:linear-gradient(90deg,#080c17d9 0%,#080c1730 55%,#080c1720 100%),url('https://cdn.gameboost.com/cdn-cgi/image/format%3Dauto%2Cwidth%3D900/https%3A/cdn.gameboost.com/games/roblox/banner/default.webp');background-position:center;background-size:cover;box-shadow:0 30px 90px #0008}
+.hero-visual{position:relative;min-height:390px;overflow:hidden;border:1px solid #a99aff55;border-radius:28px;background-image:linear-gradient(90deg,#080c17d9 0%,#080c1730 55%,#080c1720 100%),none;background-position:center;background-size:cover;box-shadow:0 30px 90px #0008}
 .hero-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080c17e8,transparent 65%),linear-gradient(135deg,#776bff30,transparent 45%);pointer-events:none}
 .hero-visual-shade{position:absolute;inset:0;background:radial-gradient(circle at 75% 28%,#8c7cff22,transparent 38%)}
 .hero-visual-caption{position:absolute;z-index:1;left:30px;bottom:34px;display:flex;flex-direction:column;gap:9px}
