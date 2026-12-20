@@ -17,7 +17,7 @@ async function setSession(user) {
   $("open-auth").classList.toggle("hidden", !!user);
   $("sign-out").classList.toggle("hidden", !user);
   $("wallet-label").textContent = user ? "Đang tải ví…" : "Ví: —";
-  if (user) { renderProfile(user); loadWallet(); loadOrders(); await loadRole(); }
+  if (user) { renderProfile(user); loadWallet(); loadOrders(); await loadRole(); if(currentRole==="admin") await loadAdminDashboard(); }
   else { currentRole="customer"; $("admin-nav").classList.add("hidden"); $("wallet-label").textContent = "Ví: —"; $("orders-list").innerHTML = '<p class="muted">Đăng nhập để xem đơn hàng.</p>'; $("profile-name").textContent="Chưa đăng nhập"; $("profile-email").textContent="Đăng nhập để xem thông tin."; $("account-balance").textContent="—"; }
 }
 async function loadRole(){ if(!supabase||!currentUser)return; const {data,error}=await supabase.from("profiles").select("role").eq("id",currentUser.id).single(); currentRole=error?"customer":data.role; $("admin-nav").classList.toggle("hidden",currentRole!=="admin"); if(location.hash==="#admin"&&currentRole!=="admin")location.hash="#home"; }
@@ -137,6 +137,66 @@ if(supabase){
   supabase.auth.getSession().then(({data})=>setSession(data.session?.user||null));
 }
 loadProducts();
+
+
+let adminUsersCache=[], adminOrdersCache=[];
+const statusLabel={pending:"Chờ xử lý",processing:"Đang xử lý",completed:"Hoàn thành",cancelled:"Đã hủy",refunded:"Đã hoàn tiền"};
+function adminStatusOptions(status,id){return '<select class="admin-status-select" data-order-status="'+id+'">'+Object.entries(statusLabel).map(([v,l])=>'<option value="'+v+'" '+(v===status?'selected':'')+'>'+l+'</option>').join("")+'</select>';}
+function renderAdminOrders(){
+ const term=($("admin-order-search")?.value||"").trim().toLowerCase();
+ const rows=adminOrdersCache.filter(o=>(o.product_name+" "+o.customer_email+" "+o.roblox_username+" "+o.id).toLowerCase().includes(term));
+ const table=rows.length?'<table class="admin-table"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Loại</th><th>Giá trị</th><th>Trạng thái</th><th>Ngày tạo</th></tr></thead><tbody>'+rows.map(o=>'<tr><td title="'+o.id+'">'+o.id.slice(0,8)+'</td><td>'+escapeHtml(o.customer_email||"—")+'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.category||"item")+'</td><td>'+money(o.amount)+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td><td>'+new Date(o.created_at).toLocaleString("vi-VN")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có đơn hàng.</p>';
+ $("admin-all-orders").innerHTML=table;
+ const robux=adminOrdersCache.filter(o=>o.category==="robux"&&o.status==="pending");
+ $("admin-stat-total").textContent=adminOrdersCache.length;
+ $("admin-stat-robux").textContent=robux.length;
+ $("admin-stat-completed").textContent=adminOrdersCache.filter(o=>o.status==="completed").length;
+ $("admin-stat-revenue").textContent=money(adminOrdersCache.filter(o=>o.status==="completed").reduce((s,o)=>s+Number(o.amount||0),0));
+ $("admin-robux-orders").innerHTML=robux.length?'<table class="admin-table"><thead><tr><th>Khách</th><th>Gói Robux</th><th>Username</th><th>Giá trị</th><th>Thao tác</th></tr></thead><tbody>'+robux.map(o=>'<tr><td>'+escapeHtml(o.customer_email||"—")+'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.roblox_username||"—")+'</td><td>'+money(o.amount)+'</td><td><button class="btn btn-primary admin-approve" data-approve="'+o.id+'">Duyệt đơn</button> <button class="btn btn-outline admin-reject" data-reject="'+o.id+'">Từ chối</button></td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Không có đơn Robux đang chờ duyệt.</p>';
+}
+function renderAdminUsers(){
+ const term=($("admin-user-search")?.value||"").trim().toLowerCase();
+ const rows=adminUsersCache.filter(u=>(u.email+" "+(u.display_name||"")+" "+u.role).toLowerCase().includes(term));
+ $("admin-stat-users").textContent=adminUsersCache.length;
+ $("admin-users").innerHTML=rows.length?'<table class="admin-table"><thead><tr><th>Email</th><th>Tên hiển thị</th><th>Vai trò</th><th>Số dư ví</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead><tbody>'+rows.map(u=>'<tr><td>'+escapeHtml(u.email||"—")+'</td><td>'+escapeHtml(u.display_name||"—")+'</td><td><span class="admin-role">'+escapeHtml(u.role)+'</span></td><td>'+money(u.wallet_balance)+'</td><td>'+new Date(u.created_at).toLocaleDateString("vi-VN")+'</td><td><button class="btn btn-outline admin-credit-user" data-credit-user="'+escapeHtml(u.email||"")+'">Cộng tiền</button></td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Không tìm thấy tài khoản.</p>';
+}
+async function loadAdminDashboard(){
+ if(!supabase||!currentUser||currentRole!=="admin")return;
+ $("admin-all-orders").innerHTML='<p class="muted">Đang tải đơn hàng…</p>';
+ $("admin-users").innerHTML='<p class="muted">Đang tải tài khoản…</p>';
+ const [usersRes,ordersRes]=await Promise.all([
+  supabase.from("profiles").select("id,email,display_name,role,wallet_balance,created_at").order("created_at",{ascending:false}).limit(500),
+  supabase.from("orders").select("id,user_id,product_name,amount,status,created_at,roblox_username,category,profiles(email)").order("created_at",{ascending:false}).limit(500)
+ ]);
+ if(usersRes.error){$("admin-users").innerHTML='<p class="notice">Không tải được danh sách tài khoản: '+escapeHtml(usersRes.error.message)+'</p>';}else{adminUsersCache=usersRes.data||[];renderAdminUsers();}
+ if(ordersRes.error){$("admin-all-orders").innerHTML='<p class="notice">Không tải được đơn hàng: '+escapeHtml(ordersRes.error.message)+'</p>';$("admin-robux-orders").innerHTML='<p class="muted">Không tải được đơn Robux.</p>';return;}
+ adminOrdersCache=(ordersRes.data||[]).map(o=>({...o,customer_email:o.profiles?.email||""}));renderAdminOrders();
+}
+$("admin-refresh")?.addEventListener("click",loadAdminDashboard);
+$("admin-user-search")?.addEventListener("input",renderAdminUsers);
+$("admin-order-search")?.addEventListener("input",renderAdminOrders);
+$("admin-users")?.addEventListener("click",e=>{const b=e.target.closest("[data-credit-user]");if(!b)return;$("admin-credit-email").value=b.dataset.creditUser;$("admin-credit-amount").focus();});
+$("admin-manual-order-form")?.addEventListener("submit",async e=>{
+ e.preventDefault();if(currentRole!=="admin")return notice("admin-order-result","Không có quyền quản trị.");
+ const {data,error}=await supabase.rpc("admin_create_order",{p_email:$("admin-order-email").value.trim(),p_product_name:$("admin-order-product").value.trim(),p_category:$("admin-order-category").value,p_amount:Number($("admin-order-amount").value),p_roblox_username:$("admin-order-username").value.trim()||"Chưa cung cấp",p_note:$("admin-order-note").value.trim()});
+ if(error)return notice("admin-order-result",error.message);
+ notice("admin-order-result","Đã tạo đơn thành công (không trừ tiền ví). Mã đơn: "+data);
+ e.currentTarget.reset();await loadAdminDashboard();
+});
+$("admin-all-orders")?.addEventListener("change",async e=>{
+ const sel=e.target.closest("[data-order-status]");if(!sel)return;
+ const {error}=await supabase.rpc("admin_update_order_status",{p_order_id:sel.dataset.orderStatus,p_status:sel.value});
+ if(error){toast(error.message);await loadAdminDashboard();return;}
+ toast("Đã cập nhật trạng thái đơn.");await loadAdminDashboard();
+});
+$("admin-robux-orders")?.addEventListener("click",async e=>{
+ const approve=e.target.closest("[data-approve]"),reject=e.target.closest("[data-reject]");if(!approve&&!reject)return;
+ const id=(approve||reject).dataset.approve||(approve||reject).dataset.reject;
+ const status=approve?"processing":"cancelled";
+ const {error}=await supabase.rpc("admin_update_order_status",{p_order_id:id,p_status:status});
+ if(error){toast(error.message);return;}
+ toast(approve?"Đã duyệt đơn Robux, chuyển sang đang xử lý.":"Đã từ chối đơn Robux.");await loadAdminDashboard();
+});
 
 function routePages(){
  const id=(location.hash||"#home").slice(1);
