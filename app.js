@@ -120,7 +120,7 @@ $("deposit-form").addEventListener("submit",async e=>{
   button.disabled=false;button.textContent=original;
   if(error)return notice("deposit-result",error.message);
   const d=Array.isArray(data)?data[0]:data;
-  notice("deposit-result","Đã tạo yêu cầu nạp "+money(amount)+". Mã chuyển khoản: "+d.deposit_code); $("payment-instructions").innerHTML="<b>Số tiền:</b> "+money(amount)+"<br><b>Nội dung chuyển khoản:</b> "+escapeHtml(d.deposit_code)+"<br><small>Chỉ cộng tiền sau khi webhook ngân hàng xác minh.</small>";
+  notice("deposit-result","Đã tạo yêu cầu nạp "+money(amount)+". Mã chuyển khoản: "+d.deposit_code); $("payment-instructions").innerHTML="<b>Số tiền:</b> "+money(amount)+"<br><b>"+escapeHtml(d.deposit_code)+"</b> <button type=\"button\" class=\"copy-inline\" data-copy-text=\""+escapeHtml(d.deposit_code)+"\">Sao chép nội dung</button><br><small>Chỉ cộng tiền sau khi hệ thống xác minh giao dịch.</small>";
 });
 const productSearch = $("product-search");
 if (productSearch) productSearch.addEventListener("input", () => { searchTerm = productSearch.value.trim().toLowerCase(); renderProducts(); });
@@ -366,4 +366,14 @@ $("tsr-card-form").addEventListener("submit", async (e) => {
     submit.disabled = false;
     submit.textContent = "Gửi thẻ để xác minh";
   }
+});
+
+// Deposit method tabs and safe copy actions.
+document.querySelectorAll("[data-deposit-tab]").forEach(tab=>tab.addEventListener("click",()=>{
+  const selected=tab.dataset.depositTab;
+  document.querySelectorAll("[data-deposit-tab]").forEach(item=>{const active=item===tab;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active));});
+  document.querySelectorAll("[data-deposit-panel]").forEach(panel=>{const active=panel.dataset.depositPanel===selected;panel.classList.toggle("active",active);panel.hidden=!active;});
+}));
+document.addEventListener("click",async e=>{
+ const copy=e.target.closest("[data-copy-text]");if(copy){const value=copy.dataset.copyText;try{await navigator.clipboard.writeText(value);toast("Đã sao chép số tài khoản.");}catch{toast("Trình duyệt không cho phép sao chép. Vui lòng sao chép thủ công.");}}
 });
