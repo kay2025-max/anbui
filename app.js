@@ -393,3 +393,33 @@ document.querySelectorAll("[data-deposit-tab]").forEach(tab=>tab.addEventListene
 document.addEventListener("click",async e=>{
  const copy=e.target.closest("[data-copy-text]");if(copy){const value=copy.dataset.copyText;try{await navigator.clipboard.writeText(value);toast("Đã sao chép số tài khoản.");}catch{toast("Trình duyệt không cho phép sao chép. Vui lòng sao chép thủ công.");}}
 });
+
+
+// ANBUI scroll reveals and page transition polish (respects reduced-motion settings).
+(function initAnbuiMotion(){
+  const reduce=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if(reduce)return;
+  const revealTargets=".stats,.callout,.product,.panel,.gamepass-category-intro,.service-category-intro,.service-guides";
+  const reveal=()=>{
+    const nodes=document.querySelectorAll(revealTargets);
+    if(!("IntersectionObserver" in window)){nodes.forEach(n=>n.classList.add("is-visible"));return;}
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target);}
+      });
+    },{threshold:.12,rootMargin:"0px 0px -35px 0px"});
+    nodes.forEach((node,index)=>{
+      if(node.dataset.motionReady)return;
+      node.dataset.motionReady="1";
+      node.classList.add("reveal-on-scroll");
+      node.style.transitionDelay=(index%4)*65+"ms";
+      observer.observe(node);
+    });
+  };
+  reveal();
+  const originalRoutePages=window.routePages;
+  document.addEventListener("click",()=>requestAnimationFrame(reveal),{passive:true});
+  window.addEventListener("hashchange",()=>requestAnimationFrame(reveal));
+  const mutation=new MutationObserver(()=>reveal());
+  mutation.observe(document.body,{childList:true,subtree:true});
+})();
