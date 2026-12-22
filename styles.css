@@ -639,3 +639,27 @@ body{background:#11182f}
 .game-categories-compact .game-category:nth-child(3) .game-category-icon img{object-fit:contain;padding:12px;background:#d8c17a}
 .game-categories-compact .game-category>b{font-size:11px;letter-spacing:.02em;line-height:1.35}
 @media(max-width:650px){.game-categories-compact{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px 12px!important;padding:20px 14px!important}.game-categories-compact .game-category-icon{width:88px!important;height:88px!important}}
+
+/* Gamepass category and purchase notice styled after the supplied reference */
+.gamepass-category-intro{padding:24px 20px 16px;background:#1b294b;border-bottom:1px solid #2b3b5e;margin:0 -20px 20px}
+.gamepass-category-intro>span{font-size:12px;color:#e2e8f7}
+.gamepass-category-intro h2{font-size:clamp(22px,3vw,34px);font-weight:900;color:#f05252;margin:8px 0 18px;line-height:1.15}
+.gamepass-category-intro p{font-size:13px;font-weight:800;color:#f1f4ff;margin:18px 0;line-height:1.7}
+.gamepass-category-intro p b{color:#f16a62}
+.gamepass-order-modal .modal-card{width:min(100%,520px);padding:27px 28px 24px}
+.gamepass-order-modal .modal-card h2{font-size:19px;margin:0 0 25px}
+.gamepass-order-banner{display:flex;flex-direction:column;gap:7px;padding:13px 16px;margin:0 0 17px;border-radius:9px;color:#fff;background:linear-gradient(110deg,#ff7a26,#ed2c1d);box-shadow:0 8px 22px #ef3c2725}
+.gamepass-order-banner small{font-size:10px;font-weight:800;letter-spacing:.04em}
+.gamepass-order-banner strong{font-size:17px;line-height:1.35}
+.gamepass-pay-label{font-size:12px;font-weight:900;margin:0 0 8px}
+.gamepass-order-modal #order-price{font-size:18px;color:#f06464}
+.gamepass-order-modal #order-form>label:first-of-type{margin-top:17px;color:#fff;font-size:12px;font-weight:700}
+.gamepass-order-modal #roblox-username{padding:15px;border-radius:8px;background:#101a31}
+.gamepass-order-modal .order-summary.gamepass-summary>div:not(.order-total){display:none}
+.gamepass-order-modal .order-summary{padding:0;border:0;margin:10px 0 20px}
+.gamepass-order-modal .order-summary .order-total{border:0;padding:0}
+.gamepass-order-modal .order-summary .order-total span{font-size:0}
+.gamepass-order-modal .order-summary .order-total span:after{content:"";font-size:0}
+.gamepass-order-modal #order-form>button{min-height:49px;font-size:14px;font-weight:900}
+.gamepass-order-modal #order-note-label,.gamepass-order-modal .coupon-entry{display:none!important}
+@media(max-width:600px){.gamepass-category-intro{margin-left:-14px;margin-right:-14px;padding:19px 14px}.gamepass-category-intro h2{font-size:22px}.gamepass-order-modal .modal-card{padding:24px 18px 20px}}
