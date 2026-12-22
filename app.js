@@ -37,7 +37,8 @@ async function loadProducts() {
   if (error) { $("product-grid").innerHTML = '<div class="empty">Không tải được sản phẩm. Kiểm tra schema và quyền truy cập Supabase.</div>'; return; }
   products = data || []; renderProducts();
 }
-function renderProducts() {\n  $("gamepass-category-intro")?.classList.toggle("hidden",selectedFilter!=="item");
+function renderProducts() {
+  $("gamepass-category-intro")?.classList.toggle("hidden",selectedFilter!=="item");
   const list = products.filter(p => (selectedFilter === "all" || p.category === selectedFilter) && (p.name + " " + (p.description || "")).toLowerCase().includes(searchTerm));
   $("product-grid").innerHTML = list.length ? list.map(p => {
     const icon = p.category === "robux" ? "R$" : p.category === "service" ? "⚡" : p.category === "account" ? "ACC" : "✦";
