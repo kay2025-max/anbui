@@ -575,3 +575,36 @@ body{background:#11182f}
 /* Account dropdown and member shortcuts */
 .account-menu-wrap{position:relative}.account-menu-toggle{display:flex;align-items:center;gap:9px;min-height:44px;border:1px solid #168fd0!important;background:#101a2b!important;color:#fff!important;font-weight:900}.menu-caret{font-size:18px;color:#c9d9f5}.account-dropdown{position:absolute;z-index:1000;right:0;top:calc(100% + 10px);width:min(360px,calc(100vw - 24px));max-height:min(78vh,650px);overflow:auto;padding:18px 17px;border:1px solid #34476e;border-radius:12px;background:#192442;box-shadow:0 22px 60px #0009;color:#f5f7ff}.account-dropdown:before{content:"";position:absolute;top:0;left:16px;right:16px;height:3px;background:linear-gradient(90deg,#148bd7,#27c6ee)}.account-dropdown-profile{display:flex;align-items:center;gap:13px;padding:10px 2px 17px;border-bottom:1px dashed #64769a66}.account-dropdown-profile img{width:54px;height:54px;border:2px solid #d7e5ff;border-radius:10px;object-fit:cover}.account-dropdown-profile div{min-width:0;display:flex;flex-direction:column;gap:4px}.account-dropdown-profile b{font-size:14px}.account-dropdown-profile small{font-size:10px;color:#c1cce2;overflow-wrap:anywhere}.account-dropdown-profile strong{font-size:12px;color:#fff}.account-menu-group{display:flex;flex-direction:column;gap:3px;padding:14px 0 2px}.account-menu-group>b{font-size:11px;letter-spacing:.04em;color:#dce8ff;margin:0 0 4px}.account-menu-group a{padding:8px 7px;border-radius:6px;color:#d5def1;font-size:12px}.account-menu-group a:hover{background:#ffffff10;color:#48d5ff}.account-menu-logout{width:100%;margin-top:12px;padding:10px;border:1px solid #d45b6a66;border-radius:7px;background:#6b263533;color:#ffdce1;font-weight:800;cursor:pointer}.change-password-panel{max-width:620px;margin:24px 0}.change-password-panel h3{margin-top:0}.change-password-panel input{width:100%}
 @media(max-width:650px){.account-dropdown{right:0;width:min(340px,calc(100vw - 18px))}.account-menu-toggle{padding:8px 10px;font-size:11px}}
+
+/* ANBUI deposit page: two clear top-up methods, responsive like the reference */
+.deposit-section{max-width:1132px!important}
+.deposit-heading{margin-bottom:26px}
+.deposit-heading h2{font-size:clamp(26px,4vw,36px);margin:10px 0}
+.deposit-method-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 18px}
+.deposit-tab{display:grid;grid-template-columns:42px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;padding:17px 18px;border:1px solid #344361;border-radius:14px;background:linear-gradient(130deg,#182641,#111a2b);color:var(--text);cursor:pointer;transition:.2s}
+.deposit-tab>span{grid-row:1/3;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#3349a8;color:white;font-size:20px}
+.deposit-tab b{font-size:13px}.deposit-tab small{font-size:10px;color:var(--muted);margin-top:4px}
+.deposit-tab:hover,.deposit-tab.active{border-color:#7d8cff;background:linear-gradient(130deg,#202e55,#14253b);box-shadow:0 10px 30px #0003}
+.deposit-method-panel{display:none}.deposit-method-panel.active{display:block}
+.deposit-bank-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:stretch}
+.deposit-create-panel h3,.deposit-payment-card h3{margin:9px 0 10px}
+.deposit-create-panel .muted{margin-bottom:22px}
+.deposit-payment-card{text-align:left}
+.deposit-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.secure-pill{font-size:9px;color:#73e6b7;background:#73e6b715;border:1px solid #73e6b733;padding:7px 10px;border-radius:30px;white-space:nowrap}
+.payment-qr-image{width:min(100%,285px);margin:20px auto;padding:10px;background:#fff;border-radius:13px;box-shadow:0 12px 30px #0003}
+.payment-qr-image img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:6px}
+.payment-owner{text-align:center;font-size:15px;margin:14px 0 5px!important}
+.payment-account-line{text-align:center;color:var(--muted);font-size:12px}
+.copy-inline{border:1px solid #536fda;background:#293eaa;color:#fff;padding:7px 11px;border-radius:7px;font:700 10px 'Be Vietnam Pro',sans-serif;cursor:pointer;margin-left:7px}
+.deposit-instructions{margin-top:18px;padding:15px;border:1px solid #344361;border-radius:12px;background:#0b1322}
+.deposit-instructions>b{font-size:11px}.deposit-instructions small{display:block;color:var(--muted);font-size:10px;line-height:1.7;margin-top:10px}
+.deposit-warning{margin-top:18px;padding:14px 16px;border:1px solid #a85c493d;border-radius:11px;background:#a85c4910;color:#d7dff0;font-size:11px;line-height:1.8}
+.deposit-warning b{color:#ff8877}.deposit-warning a{color:#8eabff;text-decoration:underline}
+.deposit-method-panel[hidden]{display:none!important}
+#deposit-card-panel .tsr-panel{max-width:720px;margin:0}
+#deposit-card-panel .tsr-panel form{grid-template-columns:1fr 1fr}
+#deposit-card-panel .tsr-panel form label:nth-of-type(3),#deposit-card-panel .tsr-panel form label:nth-of-type(4){grid-column:auto}
+#deposit-card-panel .tsr-panel form button,#deposit-card-panel .tsr-panel form .notice{grid-column:1/-1}
+@media(max-width:760px){.deposit-bank-grid{grid-template-columns:1fr}.deposit-method-switch{gap:9px}.deposit-tab{padding:13px 11px;grid-template-columns:34px 1fr;column-gap:9px}.deposit-tab>span{width:32px;height:32px;font-size:16px}.deposit-tab b{font-size:11px}.deposit-tab small{font-size:9px}.deposit-payment-card{padding:18px}.payment-qr-image{width:min(100%,250px)}}
+@media(max-width:520px){.deposit-method-switch{grid-template-columns:1fr}.deposit-tab{grid-template-columns:40px 1fr}.deposit-tab>span{width:38px;height:38px}.deposit-tab b{font-size:12px}}
