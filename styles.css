@@ -715,3 +715,27 @@ body{background:radial-gradient(ellipse at 50% -18%,#06394a 0%,#04121b 48%,#030d
 .notice{background:#00ffff12}
 .toast{border-color:#00ffff66;background:#062b3a}
 @media(max-width:650px){.hero-showcase{margin:12px 14px 22px}.game-categories{margin-top:0}}
+
+
+/* ANBUI motion polish: subtle, fast and touch-friendly */
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:no-preference){
+  .hero-showcase{animation:anbuiHeroEnter .85s cubic-bezier(.2,.75,.25,1) both}
+  .hero-visual{animation:anbuiFloat 6s ease-in-out 1s infinite}
+  .hero-floating-card{animation:anbuiFloat 5s ease-in-out 1.4s infinite reverse}
+  .game-category-icon,.product,.stats,.panel,.callout,.btn-primary,.btn-outline,.filter,.deposit-tab{transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,border-color .25s ease,background-color .25s ease}
+  .product:hover,.stats:hover,.panel:hover{transform:translateY(-4px);box-shadow:0 16px 38px #00dfff18}
+  .btn-primary:hover,.btn-outline:hover{transform:translateY(-2px)}
+  .btn-primary:active,.btn-outline:active{transform:translateY(0) scale(.98)}
+  .game-category:hover .game-category-icon{transform:translateY(-7px) scale(1.035)}
+  .page-section.active{animation:anbuiPageEnter .42s cubic-bezier(.2,.75,.25,1) both}
+  .reveal-on-scroll{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.75,.25,1)}
+  .reveal-on-scroll.is-visible{opacity:1;transform:translateY(0)}
+}
+@keyframes anbuiHeroEnter{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes anbuiPageEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes anbuiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@media(max-width:650px){
+  @media(prefers-reduced-motion:no-preference){.hero-visual,.hero-floating-card{animation:none}.reveal-on-scroll{transform:translateY(14px)}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
