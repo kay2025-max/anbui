@@ -608,3 +608,8 @@ body{background:#11182f}
 #deposit-card-panel .tsr-panel form button,#deposit-card-panel .tsr-panel form .notice{grid-column:1/-1}
 @media(max-width:760px){.deposit-bank-grid{grid-template-columns:1fr}.deposit-method-switch{gap:9px}.deposit-tab{padding:13px 11px;grid-template-columns:34px 1fr;column-gap:9px}.deposit-tab>span{width:32px;height:32px;font-size:16px}.deposit-tab b{font-size:11px}.deposit-tab small{font-size:9px}.deposit-payment-card{padding:18px}.payment-qr-image{width:min(100%,250px)}}
 @media(max-width:520px){.deposit-method-switch{grid-template-columns:1fr}.deposit-tab{grid-template-columns:40px 1fr}.deposit-tab>span{width:38px;height:38px}.deposit-tab b{font-size:12px}}
+
+/* Keep the ANBUI payment card focused on the QR only. */
+.deposit-qr-only{display:flex;align-items:center;justify-content:center;min-height:100%;padding:24px!important}
+.deposit-qr-only .payment-qr-image{width:min(100%,340px);margin:0;padding:10px;background:#fff;border-radius:14px}
+@media(max-width:760px){.deposit-qr-only{min-height:auto;padding:18px!important}.deposit-qr-only .payment-qr-image{width:min(100%,280px)}}
