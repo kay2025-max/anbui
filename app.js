@@ -214,7 +214,8 @@ const statusLabel={pending:"Chờ xử lý",processing:"Đang xử lý",complete
 function adminStatusOptions(status,id){return '<select class="admin-status-select" data-order-status="'+id+'">'+Object.entries(statusLabel).map(([v,l])=>'<option value="'+v+'" '+(v===status?'selected':'')+'>'+l+'</option>').join("")+'</select>';}
 function renderAdminOrders(){
  const term=($("admin-order-search")?.value||"").trim().toLowerCase();
- const rows=adminOrdersCache.filter(o=>(o.product_name+" "+o.customer_email+" "+o.roblox_username+" "+o.id).toLowerCase().includes(term));
+ const statusFilter=$("admin-order-status-filter")?.value||"all";
+ const rows=adminOrdersCache.filter(o=>(statusFilter==="all"||o.status===statusFilter)&&(o.product_name+" "+o.customer_email+" "+o.roblox_username+" "+o.id).toLowerCase().includes(term));
  const table=rows.length?'<table class="admin-table"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Loại</th><th>Giá trị</th><th>Trạng thái</th><th>Giao tài khoản</th><th>Ngày tạo</th></tr></thead><tbody>'+rows.map(o=>'<tr><td title="'+o.id+'">'+o.id.slice(0,8)+'</td><td>'+escapeHtml(o.customer_email||"—") +'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.category||"item")+'</td><td>'+money(o.amount)+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td><td>'+(o.category==="account"?(o.delivered_username&&o.delivered_password?'<span class="admin-role">Đã giao tự động</span>':'<span class="muted">Chưa giao · kiểm tra kho acc</span>'):"—")+'</td><td>'+new Date(o.created_at).toLocaleString("vi-VN")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có đơn hàng.</p>';
  $("admin-all-orders").innerHTML=table;
  const robux=adminOrdersCache.filter(o=>o.category==="robux");
@@ -305,6 +306,15 @@ $("admin-products")?.addEventListener("click",async e=>{
 $("admin-refresh")?.addEventListener("click",loadAdminDashboard);
 $("admin-user-search")?.addEventListener("input",renderAdminUsers);
 $("admin-order-search")?.addEventListener("input",renderAdminOrders);
+$("admin-order-status-filter")?.addEventListener("change",renderAdminOrders);
+function exportAdminCsv(filename,headers,rows){
+ const safe=value=>{let s=String(value??"");if("=+-@".includes(s[0])||s[0]==="\t"||s[0]==="\r")s="’"+s;return '"' + s.replace(/"/g,'""') + '"';};
+ const csv="\uFEFF"+[headers,...rows].map(row=>row.map(safe).join(",")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+ const link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+}
+$("admin-export-orders")?.addEventListener("click",()=>{if(currentRole!=="admin")return toast("Không có quyền quản trị.");const rows=adminOrdersCache.map(o=>[o.id,o.customer_email,o.product_name,o.category,o.amount,statusLabel[o.status]||o.status,o.roblox_username||"",new Date(o.created_at).toLocaleString("vi-VN")]);exportAdminCsv("anbui-don-hang.csv",["Mã đơn","Email khách","Sản phẩm","Danh mục","Số tiền","Trạng thái","Roblox username","Ngày tạo"],rows);toast("Đã xuất danh sách đơn hàng CSV.");});
+$("admin-export-users")?.addEventListener("click",()=>{if(currentRole!=="admin")return toast("Không có quyền quản trị.");const rows=adminUsersCache.map(u=>[u.email,u.display_name,u.role,u.wallet_balance,new Date(u.created_at).toLocaleString("vi-VN")]);exportAdminCsv("anbui-thanh-vien.csv",["Email","Tên hiển thị","Vai trò","Số dư ví","Ngày tạo"],rows);toast("Đã xuất danh sách thành viên CSV.");});
 $("admin-users")?.addEventListener("click",e=>{const credit=e.target.closest("[data-credit-user]"),debit=e.target.closest("[data-debit-user]");if(credit){$("admin-credit-email").value=credit.dataset.creditUser;$("admin-credit-amount").focus();}if(debit){$("admin-debit-email").value=debit.dataset.debitUser;$("admin-debit-amount").focus();}});
 $("admin-manual-order-form")?.addEventListener("submit",async e=>{
  e.preventDefault();if(currentRole!=="admin")return notice("admin-order-result","Không có quyền quản trị.");
