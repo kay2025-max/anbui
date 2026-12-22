@@ -308,8 +308,8 @@ $("admin-user-search")?.addEventListener("input",renderAdminUsers);
 $("admin-order-search")?.addEventListener("input",renderAdminOrders);
 $("admin-order-status-filter")?.addEventListener("change",renderAdminOrders);
 function exportAdminCsv(filename,headers,rows){
- const safe=value=>{let s=String(value??"");if(/^[=+\\-@\\t\\r]/.test(s))s="’"+s;return '"' + s.replace(/"/g,'""') + '"';};
- const csv="\\uFEFF"+[headers,...rows].map(row=>row.map(safe).join(",")).join("\\r\\n");
+ const safe=value=>{let s=String(value??"");if("=+-@".includes(s[0])||s[0]==="\t"||s[0]==="\r")s="’"+s;return '"' + s.replace(/"/g,'""') + '"';};
+ const csv="\uFEFF"+[headers,...rows].map(row=>row.map(safe).join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
  const link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
 }
