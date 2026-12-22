@@ -679,3 +679,8 @@ body{background:#11182f}
 @media(max-width:650px){.service-category-intro{margin-left:-14px;margin-right:-14px;padding:18px 14px}.service-guides{grid-template-columns:1fr;gap:18px}.service-category-intro h2{font-size:24px}}
 
 .brand-mark{overflow:hidden;padding:0;background:#06111d;display:grid;place-items:center;flex:0 0 46px}.brand-mark img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;border-radius:inherit;padding:2px}
+
+/* Give the complete square brand artwork more room */
+.brand-mark{width:68px;height:68px;min-width:68px;flex:0 0 68px;border-radius:14px;overflow:hidden;display:grid;place-items:center;padding:3px}
+.brand-mark img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
+@media(max-width:650px){.brand-mark{width:60px;height:60px;min-width:60px;flex-basis:60px}}
