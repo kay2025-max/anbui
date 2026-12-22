@@ -685,3 +685,33 @@ body{background:#11182f}
 .brand-mark{width:100px;height:100px;min-width:100px;flex:0 0 100px;border-radius:16px;overflow:hidden;display:grid;place-items:center;padding:2px}
 .brand-mark img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;border-radius:inherit}
 @media(max-width:650px){.brand-mark{width:82px;height:82px;min-width:82px;flex-basis:82px}}
+
+
+/* ANBUI CYAN THEME — unified #00FFFF accents */
+:root{--blue:#00bfff;--cyan:#00ffff;--line:#164b59;--panel:#071b25;--bg:#04121b;--text:#efffff;--muted:#9bc6ce}
+body{background:radial-gradient(ellipse at 50% -18%,#06394a 0%,#04121b 48%,#030d15 100%);color:var(--text)}
+.topbar{background:#04121bf2;border-bottom-color:#00ffff30}
+.eyebrow,.hero-proof b,.price,.order-price,.stats b,.notice,.text-link{color:#00ffff}
+.btn-primary{background:linear-gradient(110deg,#00bfff,#00ffff);color:#00212a;box-shadow:0 8px 26px #00dfff28}
+.btn-outline{border-color:#00ffff45}
+.btn-outline:hover,.filter:hover,.deposit-tab:hover{border-color:#00ffff;color:#00ffff}
+.filter.active{background:#063b49;border-color:#00ffff;color:#eaffff}
+.game-category:hover .game-category-icon{border-color:#00ffff;box-shadow:0 0 28px #00ffff45}
+.game-category-icon{border-color:#00ffff28}
+.hero-showcase{border-color:#00ffff35;box-shadow:0 28px 90px #00cfff18}
+.hero-showcase h1 em{background:linear-gradient(90deg,#00ffff,#00aaff);background-clip:text}
+.hero-visual{border-color:#00ffff66;background-image:radial-gradient(ellipse at 70% 20%,#00dfff77,transparent 40%),radial-gradient(ellipse at 20% 90%,#006caa,transparent 60%),linear-gradient(135deg,#031724,#06445b 55%,#041522);box-shadow:0 22px 60px #0008,0 0 35px #00dfff18}
+.hero-visual-caption span{color:#00ffff}
+.hero-floating-card{border-color:#00ffff66}
+.hero-live-dot{background:#00ffff;box-shadow:0 0 12px #00ffff}
+.stats,.product,.panel,.modal-card{border-color:#164b59}
+.stats{background:#061a25}
+.product{background:linear-gradient(145deg,#0b2633,#061721)}
+.product-icon{background:#073746;color:#00ffff}
+.pill{color:#00ffff;background:#00ffff14}
+.callout{border-color:#00ffff66;background:radial-gradient(circle at 85% 50%,#006b8888,transparent 35%),linear-gradient(110deg,#073044,#061721)}
+.robux-symbol{-webkit-text-stroke-color:#00ffff}
+.deposit-tab.active{border-color:#00ffff;background:#063746;color:#eaffff}
+.notice{background:#00ffff12}
+.toast{border-color:#00ffff66;background:#062b3a}
+@media(max-width:650px){.hero-showcase{margin:12px 14px 22px}.game-categories{margin-top:0}}
