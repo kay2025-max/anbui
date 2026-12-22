@@ -677,3 +677,5 @@ body{background:#11182f}
 .service-video-link{display:block;overflow:hidden;border-radius:10px;background:#080d19;aspect-ratio:16/9}
 .service-video-link iframe{width:100%;height:100%;border:0;display:block}
 @media(max-width:650px){.service-category-intro{margin-left:-14px;margin-right:-14px;padding:18px 14px}.service-guides{grid-template-columns:1fr;gap:18px}.service-category-intro h2{font-size:24px}}
+
+.brand-mark{overflow:hidden;padding:0;background:#06111d}.brand-mark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
