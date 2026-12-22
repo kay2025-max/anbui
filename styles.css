@@ -681,6 +681,7 @@ body{background:#11182f}
 .brand-mark{overflow:hidden;padding:0;background:#06111d;display:grid;place-items:center;flex:0 0 46px}.brand-mark img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;border-radius:inherit;padding:2px}
 
 /* Give the complete square brand artwork more room */
-.brand-mark{width:68px;height:68px;min-width:68px;flex:0 0 68px;border-radius:14px;overflow:hidden;display:grid;place-items:center;padding:3px}
-.brand-mark img{width:100%;height:100%;object-fit:contain;object-position:center;display:block}
-@media(max-width:650px){.brand-mark{width:60px;height:60px;min-width:60px;flex-basis:60px}}
+/* Larger square frame so the complete ANBUI artwork is clearly visible */
+.brand-mark{width:100px;height:100px;min-width:100px;flex:0 0 100px;border-radius:16px;overflow:hidden;display:grid;place-items:center;padding:2px}
+.brand-mark img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;border-radius:inherit}
+@media(max-width:650px){.brand-mark{width:82px;height:82px;min-width:82px;flex-basis:82px}}
