@@ -40,7 +40,7 @@ async function loadProducts() {
 function renderProducts() {
   $("gamepass-category-intro")?.classList.toggle("hidden",selectedFilter!=="item");
   $("service-category-intro")?.classList.toggle("hidden",selectedFilter!=="service");
-  const list = products.filter(p => (selectedFilter === "all" || p.category === selectedFilter) && (p.name + " " + (p.description || "")).toLowerCase().includes(searchTerm));
+  const list = products.filter(p => (selectedFilter === "all" || (selectedFilter === "favorites" ? savedProducts.has(String(p.id)) : p.category === selectedFilter)) && (p.name + " " + (p.description || "")).toLowerCase().includes(searchTerm));
   $("product-grid").innerHTML = list.length ? list.map(p => {
     const icon = p.category === "robux" ? "R$" : p.category === "service" ? "⚡" : p.category === "account" ? "ACC" : "✦";
     const tag = p.category === "robux" ? "ROBUX" : p.category === "service" ? "CÀY THUÊ" : p.category === "account" ? "ACC ROBLOX" : "SẢN PHẨM";
