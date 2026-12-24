@@ -750,3 +750,5 @@ footer.store-footer{display:block;padding:38px max(20px,calc((100% - 1200px)/2))
 .store-footer .footer-column a:hover,.store-footer .footer-bottom a:hover{color:#00ffff;text-decoration:underline}
 .store-footer .footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid #ffffff20;padding-top:18px;color:#a9bdcb;font-size:13px}
 @media(max-width:700px){.store-footer .footer-inner{grid-template-columns:1fr 1fr;gap:22px}.store-footer .footer-brand{grid-column:1/-1}.store-footer .footer-bottom{align-items:flex-start;flex-direction:column}}
+
+.detail-link{background:none;border:0;color:#00ffff;cursor:pointer;padding:4px 0;font:inherit;text-align:left}.product-detail-dialog{width:min(440px,calc(100% - 32px));border:1px solid #00ffff55;border-radius:20px;background:#0b1d2b;color:#edfaff;padding:26px;box-sizing:border-box}.product-detail-dialog::backdrop{background:#0009}.detail-close{float:right;background:transparent;border:0;color:inherit;font-size:26px;cursor:pointer}.product-detail-dialog p{white-space:pre-wrap;overflow-wrap:anywhere}.detail-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
