@@ -758,6 +758,7 @@ footer.store-footer{display:block;padding:38px max(20px,calc((100% - 1200px)/2))
 #ambient-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .3s ease}
 #ambient-canvas.is-active{opacity:1}
 .topbar,main,.store-footer,.modal,.toast,.product-detail-dialog{position:relative;z-index:1}
+.topbar{position:sticky;top:0;z-index:20}
 .topbar{z-index:20}
 .main-nav{align-items:center}
 .game-nav{position:relative}
