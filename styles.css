@@ -928,3 +928,13 @@ body.focus-mode #shop{padding-top:24px}
 .product-type-label,.product-rarity-label{display:inline-flex;align-items:center;align-self:flex-start;width:max-content;max-width:100%;padding:4px 8px;border:1px solid #00ffff30;border-radius:99px;background:#00ffff0b;color:#bffaff;font-size:10px;line-height:1.35;overflow-wrap:anywhere}
 .product-rarity-label{border-color:#f0c56a55;background:#f0c56a10;color:#f5d99b}
 .product-content .product-game-label{display:block;width:max-content;margin-bottom:4px}
+
+
+/* Account navigation: keep key destinations reachable before and after sign-in */
+.account-menu-toggle{border-color:#8b78ff88!important;background:linear-gradient(135deg,#8b78ff24,#55c8f514)!important}
+.account-menu-toggle:hover{border-color:#8b78ff!important;background:#8b78ff24!important}
+.account-dropdown{border-color:#7565c966;background:linear-gradient(160deg,#20203d,#121a2b 72%)}
+.account-dropdown:before{background:linear-gradient(90deg,#8b78ff,#55c8f5)}
+.account-menu-group>b{color:#b7aaff}
+.account-menu-group a:hover{background:#8b78ff1c;color:#8bdcf8}
+@media(max-width:650px){.account-menu-wrap{margin-left:auto}.account-dropdown{right:0}}
