@@ -9,6 +9,7 @@ create table if not exists public.store_settings (
   updated_at timestamptz not null default now()
 );
 insert into public.store_settings(id) values(true) on conflict(id) do nothing;
+alter table public.store_settings drop column if exists updated_by;
 alter table public.store_settings enable row level security;
 drop policy if exists "Public can read store settings" on public.store_settings;
 create policy "Public can read store settings" on public.store_settings
@@ -73,6 +74,7 @@ create table if not exists public.product_price_history (
 );
 create index if not exists product_price_history_product_idx
 on public.product_price_history(product_id,changed_at desc);
+alter table public.product_price_history drop column if exists changed_by;
 alter table public.product_price_history enable row level security;
 drop policy if exists "Public can read price history" on public.product_price_history;
 create policy "Public can read price history" on public.product_price_history
