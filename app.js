@@ -228,7 +228,7 @@ async function loadAccountStock(){
  adminLowStockProducts=accounts.filter(p=>(counts[p.id]?.available||0)<=Number(p.low_stock_threshold??3));
  host.innerHTML='<div class="stock-summary-grid">'+accounts.map(p=>{const n=counts[p.id]?.available||0,low=n<=Number(p.low_stock_threshold??3);return '<div class="stock-summary-card '+(low?"stock-low":"")+'"><b>'+escapeHtml(p.name)+'</b><span>Còn '+n+' acc</span><small>Đã bán '+(counts[p.id]?.sold||0)+'</small>'+(low?'<strong class="stock-warning">Sắp hết hàng</strong>':"")+'</div>';}).join("")+'</div>';renderAdminWorkQueue();
 }
-async function loadAdminProducts(){
+async async function loadAdminProducts(){
  const host=$("admin-products");if(!host||!supabase||currentRole!=="admin")return;
  let {data,error}=await supabase.from("products").select("id,name,description,price,category,active,image_url,created_at,game,cost_price,low_stock_threshold,rarity,item_type").order("created_at",{ascending:false});
  if(error&&/game|cost_price|low_stock_threshold|rarity|item_type|column/i.test(error.message||"")){const f=await supabase.from("products").select("id,name,description,price,category,active,image_url,created_at").order("created_at",{ascending:false});data=f.data?.map(p=>({...p,game:"Roblox",cost_price:null,low_stock_threshold:3,rarity:"common",item_type:""}));error=f.error;}
@@ -343,7 +343,7 @@ $("admin-bulk-apply-category")?.addEventListener("click",()=>{const category=$("
 $("admin-bulk-apply-price")?.addEventListener("click",()=>{const price=Number($("admin-bulk-price").value);if(!Number.isSafeInteger(price)||price<1||price>50000000)return toast("Giá bán phải từ 1 đến 50.000.000đ.");runAdminBulkUpdate({price},"Cập nhật giá bán thành "+money(price));});
 
 $("admin-refresh")?.addEventListener("click",loadAdminDashboard);
-$("admin-products")?.addEventListener("click",async e=>{const b=e.target.closest("[data-duplicate-product]");if(!b)return;if(currentRole!=="admin")return toast("Không có quyền quản trị.");const p=adminProductsCache.find(x=>x.id===b.dataset.duplicateProduct);if(!p)return;const {error}=await supabase.from("products").insert({name:p.name+" (bản sao)",description:p.description,category:p.category,game:p.game||"Roblox",price:p.price,cost_price:p.cost_price??null,low_stock_threshold:p.low_stock_threshold??3,image_url:p.image_url,active:false});if(error){toast("Không sao chép được: "+error.message);return;}toast("Đã tạo bản sao ở trạng thái ẩn.");await Promise.all([loadAdminProducts(),loadProductAudit()]);});
+$("admin-products")?.addEventListener("click",async e=>{const b=e.target.closest("[data-duplicate-product]");if(!b)return;if(currentRole!=="admin")return toast("Không có quyền quản trị.");const p=adminProductsCache.find(x=>x.id===b.dataset.duplicateProduct);if(!p)return;const {error}=await supabase.from("products").insert({name:p.name+" (bản sao)",description:p.description,category:p.category,game:p.game||"Roblox",rarity:p.rarity||"common",item_type:p.item_type||"",price:p.price,cost_price:p.cost_price??null,low_stock_threshold:p.low_stock_threshold??3,image_url:p.image_url,active:false});if(error){toast("Không sao chép được: "+error.message);return;}toast("Đã tạo bản sao ở trạng thái ẩn.");await Promise.all([loadAdminProducts(),loadProductAudit()]);});
 $("admin-user-search")?.addEventListener("input",renderAdminUsers);
 $("admin-order-search")?.addEventListener("input",renderAdminOrders);
 $("admin-order-status-filter")?.addEventListener("change",renderAdminOrders);
@@ -494,7 +494,7 @@ document.addEventListener("click",async e=>{
 const savedKey="anbui-favorites-v1";
 let savedProducts=new Set();try{savedProducts=new Set(JSON.parse(localStorage.getItem(savedKey)||"[]"));}catch{}
 const detailDialog=document.createElement("dialog");detailDialog.className="product-detail-dialog";document.body.append(detailDialog);
-async function openProductDetail(id){
+async async function openProductDetail(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
  const related=products.filter(x=>x.id!==p.id&&x.game===p.game).slice(0,3);
  const stock=p.category==="account"?(p.available_stock===undefined?"Kho được kiểm tra khi thanh toán":p.available_stock>0?"Còn "+p.available_stock+" acc":"Tạm hết hàng"):"";
