@@ -938,3 +938,71 @@ body.focus-mode #shop{padding-top:24px}
 .account-menu-group>b{color:#b7aaff}
 .account-menu-group a:hover{background:#8b78ff1c;color:#8bdcf8}
 @media(max-width:650px){.account-menu-wrap{margin-left:auto}.account-dropdown{right:0}}
+
+
+/* ANBUI premium color system — midnight / violet / sky */
+:root{
+  color-scheme:dark;
+  --bg:#090D19;
+  --panel:#121A2B;
+  --line:#29354D;
+  --text:#F5F7FF;
+  --muted:#A2AEC4;
+  --blue:#8B78FF;
+  --cyan:#55C8F5;
+  --green:#8BE0B2;
+}
+body{
+  background:
+    radial-gradient(ellipse at 12% 0%,#392b6a44 0,transparent 34%),
+    radial-gradient(ellipse at 88% 12%,#164d7040 0,transparent 30%),
+    var(--bg);
+}
+.topbar{background:#090D19F2;border-bottom-color:#8B78FF35}
+.brand-mark,.game-icon,.product-icon{
+  background:linear-gradient(135deg,#8B78FF,#55C8F5);
+  color:#080D19;
+}
+.brand-mark{box-shadow:0 0 24px #8B78FF35}
+.btn-primary{
+  background:linear-gradient(110deg,#8B78FF 0%,#5B9DFB 55%,#55C8F5 100%);
+  color:#080D19;
+  box-shadow:0 8px 26px #7765F52B;
+}
+.btn-primary:hover{box-shadow:0 12px 32px #7765F54A}
+.main-nav a:hover,.filter.active{background:#8B78FF22;border-color:#8B78FF66;color:#F5F7FF}
+.eyebrow,.text-link,.notice,.price,.order-price,.product-icon,.stats b,
+.order-row span:last-child,.profile-balance b{color:#75D4F5}
+.hero h1 em{
+  background:linear-gradient(90deg,#A99AFF,#75D4F5);
+  color:transparent;background-clip:text;
+}
+.orb-one{background:radial-gradient(circle,#8068e877,transparent 70%)}
+.orb-two{border-color:#75D4F544;box-shadow:0 0 80px #8068e822}
+.game-card{background:linear-gradient(135deg,#242044E8,#121A2BEE)}
+.game-icon{background:linear-gradient(135deg,#A18CFF,#65D3F2)}
+.game-star,.float-tag b{color:#75D4F5}
+.product{background:linear-gradient(145deg,#182239,#111827);border-color:#29354D}
+.product:hover{border-color:#8B78FF;box-shadow:0 18px 45px #0006}
+.pill{color:#8BE0B2;background:#8BE0B218}
+.callout{
+  border-color:#7565C966;
+  background:radial-gradient(circle at 85% 50%,#5544a344,transparent 36%),linear-gradient(110deg,#1C2140,#121A2B);
+}
+.robux-symbol{-webkit-text-stroke-color:#75D4F5;filter:drop-shadow(0 0 22px #75D4F544)}
+.panel,.modal-card,.orders-list{background:#121A2B;border-color:#29354D}
+.panel input,.modal-card input,.modal-card textarea{background:#0B1120;border-color:#303D58}
+.notice{background:#55C8F510}
+.profile-card{background:linear-gradient(120deg,#272449,#121A2B 68%,#163044);border-color:#6558A866}
+.profile-card img{border-color:#A18CFF}
+.profile-balance{background:#FFFFFF08;border-color:#FFFFFF18}
+.toast{background:#18233A;border-color:#5965A8}
+@media(prefers-reduced-motion:no-preference){
+  .btn,.product,.main-nav a{transition:background .2s,color .2s,border-color .2s,box-shadow .2s,transform .2s}
+}
+
+/* Keep the account dropdown aligned with the refreshed palette */
+.account-dropdown{border-color:#7565c966;background:linear-gradient(160deg,#20203d,#121a2b 72%)}
+.account-dropdown:before{background:linear-gradient(90deg,#8b78ff,#55c8f5)}
+.account-menu-group>b{color:#b7aaff}
+.account-menu-group a:hover{background:#8b78ff1c;color:#8bdcf8}
