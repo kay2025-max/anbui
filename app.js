@@ -20,7 +20,7 @@ async function setSession(user) {
   $("account-menu-toggle").classList.toggle("hidden", !user);
   $("wallet-label").textContent = user ? "Đang tải ví…" : "Ví: —";
   if(!user){$("account-menu").classList.add("hidden");$("account-menu-toggle").setAttribute("aria-expanded","false");}
-  if (user) { renderProfile(user); loadWallet(); loadOrders(); loadDepositHistory(); await loadRole(); if(currentRole==="admin") await loadAdminDashboard(); }
+  if (user) { renderProfile(user); loadWallet(); loadOrders(); loadDepositHistory(); await loadRole(); await loadMySupportTickets(); if(currentRole==="admin") await loadAdminDashboard(); }
   else { currentRole="customer"; $("admin-nav").classList.add("hidden"); $("wallet-label").textContent = "Ví: —"; $("orders-list").innerHTML = '<p class="muted">Đăng nhập để xem đơn hàng.</p>'; $("deposit-history").innerHTML = '<p class="muted">Đăng nhập để xem lịch sử nạp.</p>'; $("profile-name").textContent="Chưa đăng nhập"; $("profile-email").textContent="Đăng nhập để xem thông tin."; $("account-balance").textContent="—"; $("profile-avatar").src="https://www.gravatar.com/avatar/?d=mp"; $("avatar-file").value=""; }
 }
 async function loadRole(){ if(!supabase||!currentUser)return; const {data,error}=await supabase.from("profiles").select("role").eq("id",currentUser.id).single(); currentRole=error?"customer":data.role; $("admin-nav").classList.toggle("hidden",currentRole!=="admin"); if(location.hash==="#admin"&&currentRole!=="admin")location.hash="#home"; }
@@ -211,15 +211,14 @@ function resetAdminProductForm(){
  $("admin-product-form")?.reset(); $("admin-product-id").value=""; $("admin-product-image").value=""; $("admin-product-cost").value=""; $("admin-product-low-stock").value="3"; $("admin-product-game").value="Blox Fruits"; $("admin-product-image-preview").textContent="Xem trước ảnh sản phẩm"; $("admin-product-active").checked=true; $("admin-product-form-title").textContent="Thêm sản phẩm mới"; $("admin-product-result").classList.add("hidden");
 }
 async function loadAccountStock(){
- const select=$("account-stock-product"),host=$("account-stock-summary");
- if(!select||!host||!supabase||currentRole!=="admin")return;
- const accounts=adminProductsCache.filter(p=>p.category==="account");
- select.innerHTML=accounts.length?accounts.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join(""):'<option value="">Chưa có sản phẩm Acc Roblox</option>';
- if(!accounts.length){host.innerHTML='<p class="muted">Hãy tạo sản phẩm thuộc danh mục Acc Roblox trước.</p>';return;}
+ const select=$("account-stock-product"),host=$("account-stock-summary");if(!select||!host||!supabase||currentRole!=="admin")return;
+ const accounts=adminProductsCache.filter(p=>p.category==="account");select.innerHTML=accounts.length?accounts.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join(""):'<option value="">Chưa có sản phẩm Acc Roblox</option>';
+ if(!accounts.length){host.innerHTML='<p class="muted">Hãy tạo sản phẩm thuộc danh mục Acc Roblox trước.</p>';adminLowStockProducts=[];renderAdminWorkQueue();return;}
  const {data,error}=await supabase.from("account_inventory").select("product_id,status");
  if(error){host.innerHTML='<p class="notice">Không tải được kho acc: '+escapeHtml(error.message)+'</p>';return;}
  const counts={};(data||[]).forEach(x=>{counts[x.product_id]=counts[x.product_id]||{available:0,sold:0};counts[x.product_id][x.status]=(counts[x.product_id][x.status]||0)+1;});
- host.innerHTML='<div class="stock-summary-grid">'+accounts.map(p=>'<div class="stock-summary-card"><b>'+escapeHtml(p.name)+'</b><span>Còn '+(counts[p.id]?.available||0)+' acc</span><small>Đã bán '+(counts[p.id]?.sold||0)+'</small></div>').join("")+'</div>';
+ adminLowStockProducts=accounts.filter(p=>(counts[p.id]?.available||0)<=Number(p.low_stock_threshold??3));
+ host.innerHTML='<div class="stock-summary-grid">'+accounts.map(p=>{const n=counts[p.id]?.available||0,low=n<=Number(p.low_stock_threshold??3);return '<div class="stock-summary-card '+(low?"stock-low":"")+'"><b>'+escapeHtml(p.name)+'</b><span>Còn '+n+' acc</span><small>Đã bán '+(counts[p.id]?.sold||0)+'</small>'+(low?'<strong class="stock-warning">Sắp hết hàng</strong>':"")+'</div>';}).join("")+'</div>';renderAdminWorkQueue();
 }
 async function loadAdminProducts(){
  const host=$("admin-products");if(!host||!supabase||currentRole!=="admin")return;
@@ -230,18 +229,16 @@ async function loadAdminProducts(){
 const statusLabel={pending:"Chờ xử lý",processing:"Đang xử lý",completed:"Hoàn thành",cancelled:"Đã hủy",refunded:"Đã hoàn tiền"};
 function adminStatusOptions(status,id){return '<select class="admin-status-select" data-order-status="'+id+'">'+Object.entries(statusLabel).map(([v,l])=>'<option value="'+v+'" '+(v===status?'selected':'')+'>'+l+'</option>').join("")+'</select>';}
 function renderAdminOrders(){
- const term=($("admin-order-search")?.value||"").trim().toLowerCase();
- const statusFilter=$("admin-order-status-filter")?.value||"all";
+ const term=($("admin-order-search")?.value||"").trim().toLowerCase(),statusFilter=$("admin-order-status-filter")?.value||"all";
  const rows=adminOrdersCache.filter(o=>(statusFilter==="all"||o.status===statusFilter)&&(o.product_name+" "+o.customer_email+" "+o.roblox_username+" "+o.id).toLowerCase().includes(term));
- const table=rows.length?'<table class="admin-table"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Sản phẩm</th><th>Loại</th><th>Giá trị</th><th>Trạng thái</th><th>Giao tài khoản</th><th>Ngày tạo</th></tr></thead><tbody>'+rows.map(o=>'<tr><td title="'+o.id+'">'+o.id.slice(0,8)+'</td><td>'+escapeHtml(o.customer_email||"—") +'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.category||"item")+'</td><td>'+money(o.amount)+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td><td>'+(o.category==="account"?(o.delivered_username&&o.delivered_password?'<span class="admin-role">Đã giao tự động</span>':'<span class="muted">Chưa giao · kiểm tra kho acc</span>'):"—")+'</td><td>'+new Date(o.created_at).toLocaleString("vi-VN")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có đơn hàng.</p>';
- $("admin-all-orders").innerHTML=table;
- const robux=adminOrdersCache.filter(o=>o.category==="robux");
- $("admin-stat-total").textContent=adminOrdersCache.length;
- $("admin-stat-robux").textContent=robux.length;
- $("admin-stat-completed").textContent=adminOrdersCache.filter(o=>o.status==="completed").length;
- $("admin-stat-revenue").textContent=money(adminOrdersCache.filter(o=>o.status==="completed").reduce((s,o)=>s+Number(o.amount||0),0));
- $("admin-robux-orders").innerHTML=robux.length?'<table class="admin-table"><thead><tr><th>Khách</th><th>Gói Robux</th><th>Username</th><th>Giá trị</th><th>Trạng thái</th><th>Cập nhật</th></tr></thead><tbody>'+robux.map(o=>'<tr><td>'+escapeHtml(o.customer_email||"—")+'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.roblox_username||"—")+'</td><td>'+money(o.amount)+'</td><td>'+escapeHtml(statusLabel[o.status]||o.status)+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có đơn Robux.</p>';
+ $("admin-all-orders").innerHTML=rows.length?'<table class="admin-table"><thead><tr><th>Mã đơn</th><th>Khách</th><th>Sản phẩm</th><th>Giá trị</th><th>Vốn / lãi</th><th>Trạng thái</th><th>Giao acc</th><th>Ngày</th></tr></thead><tbody>'+rows.map(o=>'<tr><td title="'+escapeHtml(o.id)+'">'+o.id.slice(0,8)+'</td><td>'+escapeHtml(o.customer_email||"—")+'</td><td>'+escapeHtml(o.product_name)+'<br><small>SL '+(o.quantity||1)+' · '+escapeHtml(o.category||"item")+'</small></td><td>'+money(o.amount)+'</td><td>'+(o.cost_amount==null?'<small class="muted">Chưa có giá vốn</small>':'<small>Vốn '+money(o.cost_amount)+'</small><br><b>'+money(Number(o.amount)-Number(o.cost_amount))+'</b>')+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td><td>'+(o.category==="account"?(o.delivered_username&&o.delivered_password?'<span class="admin-role">Đã giao</span>':'<span class="muted">Kiểm tra kho</span>'):"—")+'</td><td>'+new Date(o.created_at).toLocaleString("vi-VN")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Không có đơn phù hợp. Thử bỏ bộ lọc trạng thái hoặc từ khóa.</p>';
+ const completed=adminOrdersCache.filter(o=>o.status==="completed"),known=completed.filter(o=>o.cost_amount!=null);
+ $("admin-stat-total").textContent=adminOrdersCache.length;$("admin-stat-robux").textContent=adminOrdersCache.filter(o=>o.category==="robux").length;$("admin-stat-completed").textContent=completed.length;$("admin-stat-revenue").textContent=money(completed.reduce((n,o)=>n+Number(o.amount||0),0));
+ const profit=known.reduce((n,o)=>n+Number(o.amount)-Number(o.cost_amount),0);$("admin-stat-profit").textContent=known.length?money(profit):"Chưa có dữ liệu";
+ const robux=adminOrdersCache.filter(o=>o.category==="robux");$("admin-robux-orders").innerHTML=robux.length?'<table class="admin-table"><thead><tr><th>Khách</th><th>Gói Robux</th><th>Username</th><th>Giá trị</th><th>Trạng thái</th><th>Cập nhật</th></tr></thead><tbody>'+robux.map(o=>'<tr><td>'+escapeHtml(o.customer_email||"—")+'</td><td>'+escapeHtml(o.product_name)+'</td><td>'+escapeHtml(o.roblox_username||"—")+'</td><td>'+money(o.amount)+'</td><td>'+escapeHtml(statusLabel[o.status]||o.status)+'</td><td>'+adminStatusOptions(o.status,o.id)+'</td></tr>').join("")+'</tbody></table>':'<p class="muted admin-empty">Chưa có đơn Robux.</p>';
+ renderAdminWorkQueue();
 }
+function renderAdminWorkQueue(){const host=$("admin-work-queue");if(!host)return;const pending=adminOrdersCache.filter(o=>o.status==="pending").length,working=adminOrdersCache.filter(o=>o.status==="processing").length,undelivered=adminOrdersCache.filter(o=>o.category==="account"&&!o.delivered_username&&o.status!=="cancelled").length,low=adminLowStockProducts.length;host.innerHTML='<h3>Việc cần xử lý</h3><div class="work-queue-grid"><div><b>'+pending+'</b><span>Đơn chờ</span></div><div><b>'+working+'</b><span>Đang thực hiện</span></div><div><b>'+undelivered+'</b><span>Acc chưa giao</span></div><div class="'+(low?"queue-warning":"")+'"><b>'+low+'</b><span>Kho sắp hết</span></div></div>'+(low?'<p class="stock-warning">Cần nhập thêm: '+adminLowStockProducts.map(p=>escapeHtml(p.name)).join(" · ")+'</p>':"");}
 function renderAdminUsers(){
  const term=($("admin-user-search")?.value||"").trim().toLowerCase();
  const rows=adminUsersCache.filter(u=>(u.email+" "+(u.display_name||"")+" "+u.role).toLowerCase().includes(term));
@@ -331,7 +328,7 @@ function exportAdminCsv(filename,headers,rows){
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
  const link=document.createElement("a");link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
 }
-$("admin-export-orders")?.addEventListener("click",()=>{if(currentRole!=="admin")return toast("Không có quyền quản trị.");const rows=adminOrdersCache.map(o=>[o.id,o.customer_email,o.product_name,o.category,o.amount,statusLabel[o.status]||o.status,o.roblox_username||"",new Date(o.created_at).toLocaleString("vi-VN")]);exportAdminCsv("anbui-don-hang.csv",["Mã đơn","Email khách","Sản phẩm","Danh mục","Số tiền","Trạng thái","Roblox username","Ngày tạo"],rows);toast("Đã xuất danh sách đơn hàng CSV.");});
+$("admin-export-orders")?.addEventListener("click",()=>{if(currentRole!=="admin")return toast("Không có quyền quản trị.");const rows=adminOrdersCache.map(o=>[o.id,o.customer_email,o.product_name,o.category,o.quantity||1,o.amount,o.cost_amount??"",o.cost_amount==null?"":Number(o.amount)-Number(o.cost_amount),statusLabel[o.status]||o.status,o.roblox_username||"",new Date(o.created_at).toLocaleString("vi-VN")]);exportAdminCsv("anbui-don-hang.csv",["Mã đơn","Email khách","Sản phẩm","Danh mục","Số lượng","Doanh thu","Giá vốn","Lợi nhuận","Trạng thái","Roblox username","Ngày tạo"],rows);toast("Đã xuất danh sách đơn hàng CSV.");});
 $("admin-export-users")?.addEventListener("click",()=>{if(currentRole!=="admin")return toast("Không có quyền quản trị.");const rows=adminUsersCache.map(u=>[u.email,u.display_name,u.role,u.wallet_balance,new Date(u.created_at).toLocaleString("vi-VN")]);exportAdminCsv("anbui-thanh-vien.csv",["Email","Tên hiển thị","Vai trò","Số dư ví","Ngày tạo"],rows);toast("Đã xuất danh sách thành viên CSV.");});
 $("admin-users")?.addEventListener("click",e=>{const credit=e.target.closest("[data-credit-user]"),debit=e.target.closest("[data-debit-user]");if(credit){$("admin-credit-email").value=credit.dataset.creditUser;$("admin-credit-amount").focus();}if(debit){$("admin-debit-email").value=debit.dataset.debitUser;$("admin-debit-amount").focus();}});
 $("admin-manual-order-form")?.addEventListener("submit",async e=>{
@@ -472,3 +469,16 @@ function openProductDetail(id){const p=products.find(x=>String(x.id)===String(id
 document.addEventListener("click",e=>{const b=e.target.closest("[data-detail]");if(b){openProductDetail(b.dataset.detail);return;}if(e.target.closest(".detail-close"))detailDialog.close();const fav=e.target.closest("[data-favorite]");if(fav){const id=fav.dataset.favorite;savedProducts.has(id)?savedProducts.delete(id):savedProducts.add(id);try{localStorage.setItem(savedKey,JSON.stringify([...savedProducts]));}catch{}fav.textContent=savedProducts.has(id)?"Bỏ yêu thích":"♡ Yêu thích";}const buy=e.target.closest("[data-detail-buy]");if(buy){detailDialog.close();const original=[...document.querySelectorAll("[data-buy]")].find(x=>x.dataset.buy===buy.dataset.detailBuy);original?.click();}});
 
 function refreshSearchSuggestions(){const list=document.getElementById("shop-search-suggestions");if(!list)return;const names=[...new Set(["Blox Fruits","Steal a Brainrot","Roblox","Grow a Garden",...products.map(p=>p.name)])];list.replaceChildren(...names.map(name=>{const option=document.createElement("option");option.value=name;return option;}));}
+
+
+// Optional ambient cyan particles. Off by default; disabled on reduced-motion devices.
+(function initAmbientParticles(){
+ const canvas=$("ambient-canvas"),toggle=$("effects-toggle");if(!canvas||!toggle)return;const ctx=canvas.getContext("2d");if(!ctx){toggle.disabled=true;return;}
+ const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;let enabled=false,frame=0,last=0,particles=[];
+ function resize(){const mobile=matchMedia("(max-width:650px)").matches,dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr;canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";ctx.setTransform(dpr,0,0,dpr,0,0);particles=Array.from({length:mobile?5:16},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,r:1+Math.random()*1.5,a:.13+Math.random()*.2}));}
+ function draw(t){if(!enabled||document.hidden){frame=0;return;}frame=requestAnimationFrame(draw);if(t-last<40)return;last=t;ctx.clearRect(0,0,innerWidth,innerHeight);for(const p of particles){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>innerWidth)p.vx*=-1;if(p.y<0||p.y>innerHeight)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle="rgba(0,255,255,"+p.a+")";ctx.fill();}}
+ function set(on){enabled=!!on&&!reduced;canvas.classList.toggle("is-active",enabled);toggle.textContent="✦ Hiệu ứng nền: "+(enabled?"Bật":"Tắt");toggle.setAttribute("aria-pressed",String(enabled));try{localStorage.setItem("anbui-ambient-enabled",enabled?"1":"0")}catch{}if(enabled&&!frame)frame=requestAnimationFrame(draw);if(!enabled){cancelAnimationFrame(frame);frame=0;ctx.clearRect(0,0,innerWidth,innerHeight);}}
+ resize();addEventListener("resize",resize,{passive:true});document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0}else if(enabled&&!frame)frame=requestAnimationFrame(draw)});
+ let saved=false;try{saved=localStorage.getItem("anbui-ambient-enabled")==="1"}catch{}toggle.disabled=!!reduced;toggle.title=reduced?"Thiết bị đang bật chế độ giảm chuyển động.":"Bật/tắt hạt cyan nhẹ.";toggle.addEventListener("click",()=>set(!enabled));set(saved);
+})();
+
