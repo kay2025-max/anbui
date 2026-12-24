@@ -317,6 +317,23 @@ $("admin-products")?.addEventListener("click",async e=>{
   toast(count>0?"Sản phẩm đã có đơn hàng nên được ẩn để giữ lịch sử.":"Đã xóa sản phẩm.");await Promise.all([loadAdminProducts(),loadProducts()]);
  }
 });
+
+function selectedAdminProductIds(){return [...document.querySelectorAll("#admin-products [data-product-select]:checked")].map(x=>x.dataset.productSelect);}
+async function runAdminBulkUpdate(payload,label){
+ if(currentRole!=="admin")return toast("Không có quyền quản trị.");
+ const ids=selectedAdminProductIds();if(!ids.length)return toast("Chọn ít nhất một sản phẩm.");
+ if(!confirm(label+" cho "+ids.length+" sản phẩm đã chọn?"))return;
+ const {error}=await supabase.from("products").update(payload).in("id",ids);
+ if(error){toast("Không cập nhật được: "+error.message);return;}
+ toast("Đã cập nhật "+ids.length+" sản phẩm.");
+ await Promise.all([loadAdminProducts(),loadProducts(),loadProductAudit()]);
+}
+$("admin-select-all-products")?.addEventListener("change",e=>document.querySelectorAll("#admin-products [data-product-select]").forEach(x=>x.checked=e.target.checked));
+$("admin-bulk-hide")?.addEventListener("click",()=>runAdminBulkUpdate({active:false},"Ẩn sản phẩm"));
+$("admin-bulk-show")?.addEventListener("click",()=>runAdminBulkUpdate({active:true},"Hiển thị sản phẩm"));
+$("admin-bulk-apply-category")?.addEventListener("click",()=>{const category=$("admin-bulk-category").value;if(!category)return toast("Chọn danh mục mới trước.");runAdminBulkUpdate({category},"Đổi danh mục thành "+category);});
+$("admin-bulk-apply-price")?.addEventListener("click",()=>{const price=Number($("admin-bulk-price").value);if(!Number.isSafeInteger(price)||price<1||price>50000000)return toast("Giá bán phải từ 1 đến 50.000.000đ.");runAdminBulkUpdate({price},"Cập nhật giá bán thành "+money(price));});
+
 $("admin-refresh")?.addEventListener("click",loadAdminDashboard);
 $("admin-products")?.addEventListener("click",async e=>{const b=e.target.closest("[data-duplicate-product]");if(!b)return;if(currentRole!=="admin")return toast("Không có quyền quản trị.");const p=adminProductsCache.find(x=>x.id===b.dataset.duplicateProduct);if(!p)return;const {error}=await supabase.from("products").insert({name:p.name+" (bản sao)",description:p.description,category:p.category,game:p.game||"Roblox",price:p.price,cost_price:p.cost_price??null,low_stock_threshold:p.low_stock_threshold??3,image_url:p.image_url,active:false});if(error){toast("Không sao chép được: "+error.message);return;}toast("Đã tạo bản sao ở trạng thái ẩn.");await Promise.all([loadAdminProducts(),loadProductAudit()]);});
 $("admin-user-search")?.addEventListener("input",renderAdminUsers);
