@@ -4,11 +4,20 @@
 alter table public.products
   add column if not exists game text not null default 'Roblox',
   add column if not exists cost_price bigint,
-  add column if not exists low_stock_threshold integer not null default 3;
+  add column if not exists low_stock_threshold integer not null default 3,
+  add column if not exists rarity text not null default 'common',
+  add column if not exists item_type text not null default '';
 
 alter table public.products drop constraint if exists products_game_check;
 alter table public.products add constraint products_game_check
   check (game in ('Blox Fruits','Steal a Brainrot','Roblox','Grow a Garden'));
+alter table public.products drop constraint if exists products_rarity_check;
+alter table public.products add constraint products_rarity_check
+  check (rarity in ('common','uncommon','rare','epic','legendary'));
+alter table public.products drop constraint if exists products_item_type_length_check;
+alter table public.products add constraint products_item_type_length_check
+  check (length(item_type) <= 60);
+
 alter table public.products drop constraint if exists products_cost_price_check;
 alter table public.products add constraint products_cost_price_check
   check (cost_price is null or cost_price >= 0);
