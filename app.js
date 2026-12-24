@@ -142,7 +142,7 @@ $("deposit-form").addEventListener("submit",async e=>{
   button.disabled=false;button.textContent=original;
   if(error)return notice("deposit-result",error.message);
   const d=Array.isArray(data)?data[0]:data;
-  notice("deposit-result","Đã tạo yêu cầu nạp "+money(amount)+". Mã chuyển khoản: "+d.deposit_code); $("payment-instructions").innerHTML="<b>Số tiền:</b> "+money(amount)+"<br><b>"+escapeHtml(d.deposit_code)+"</b> <button type=\"button\" class=\"copy-inline\" data-copy-text=\""+escapeHtml(d.deposit_code)+"\">Sao chép nội dung</button><br><small>Chỉ cộng tiền sau khi hệ thống xác minh giao dịch.</small>";
+  notice("deposit-result","Đã tạo yêu cầu nạp "+money(amount)+". Mã chuyển khoản: "+d.deposit_code); if($("payment-instructions")) $("payment-instructions").innerHTML="<b>Số tiền:</b> "+money(amount)+"<br><b>"+escapeHtml(d.deposit_code)+"</b> <button type=\"button\" class=\"copy-inline\" data-copy-text=\""+escapeHtml(d.deposit_code)+"\">Sao chép nội dung</button><br><small>Chỉ cộng tiền sau khi hệ thống xác minh giao dịch.</small>";
 });
 const productSearch = $("product-search");
 if (productSearch) productSearch.addEventListener("input", () => { searchTerm = productSearch.value.trim().toLowerCase(); renderProducts(); });
