@@ -228,7 +228,7 @@ async function loadAccountStock(){
  adminLowStockProducts=accounts.filter(p=>(counts[p.id]?.available||0)<=Number(p.low_stock_threshold??3));
  host.innerHTML='<div class="stock-summary-grid">'+accounts.map(p=>{const n=counts[p.id]?.available||0,low=n<=Number(p.low_stock_threshold??3);return '<div class="stock-summary-card '+(low?"stock-low":"")+'"><b>'+escapeHtml(p.name)+'</b><span>Còn '+n+' acc</span><small>Đã bán '+(counts[p.id]?.sold||0)+'</small>'+(low?'<strong class="stock-warning">Sắp hết hàng</strong>':"")+'</div>';}).join("")+'</div>';renderAdminWorkQueue();
 }
-async async function loadAdminProducts(){
+async function loadAdminProducts(){
  const host=$("admin-products");if(!host||!supabase||currentRole!=="admin")return;
  let {data,error}=await supabase.from("products").select("id,name,description,price,category,active,image_url,created_at,game,cost_price,low_stock_threshold,rarity,item_type").order("created_at",{ascending:false});
  if(error&&/game|cost_price|low_stock_threshold|rarity|item_type|column/i.test(error.message||"")){const f=await supabase.from("products").select("id,name,description,price,category,active,image_url,created_at").order("created_at",{ascending:false});data=f.data?.map(p=>({...p,game:"Roblox",cost_price:null,low_stock_threshold:3,rarity:"common",item_type:""}));error=f.error;}
@@ -494,7 +494,7 @@ document.addEventListener("click",async e=>{
 const savedKey="anbui-favorites-v1";
 let savedProducts=new Set();try{savedProducts=new Set(JSON.parse(localStorage.getItem(savedKey)||"[]"));}catch{}
 const detailDialog=document.createElement("dialog");detailDialog.className="product-detail-dialog";document.body.append(detailDialog);
-async async function openProductDetail(id){
+async function openProductDetail(id){
  const p=products.find(x=>String(x.id)===String(id));if(!p)return;
  const related=products.filter(x=>x.id!==p.id&&x.game===p.game).slice(0,3);
  const stock=p.category==="account"?(p.available_stock===undefined?"Kho được kiểm tra khi thanh toán":p.available_stock>0?"Còn "+p.available_stock+" acc":"Tạm hết hàng"):"";
