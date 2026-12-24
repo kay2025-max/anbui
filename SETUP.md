@@ -28,9 +28,33 @@ Có thể deploy static site lên hosting hỗ trợ HTML/JS (ví dụ Cloudflar
 - Nhà cung cấp webhook ngân hàng + payload chính thức.
 - Tài khoản Google OAuth và URL tên miền.
 - Quy trình xử lý đơn, hoàn tiền và hỗ trợ khách hàng.
-- Trang admin hoàn chỉnh (quản lý sản phẩm/đơn/nạp) sẽ là bước tiếp theo; hiện tại phân quyền dữ liệu và cơ chế tạo đơn/nạp đã được dựng ở backend.
+- Cần cấu hình Supabase Auth, Storage bucket avatars, nhà cung cấp nạp tiền và các Edge Function theo hướng dẫn ở trên.
 
-## 5. An toàn vận hành
+## 4. Các tính năng giao diện và admin hiện có
+- Sảnh game Blox Fruits, Steal a Brainrot, Roblox và Grow a Garden; lọc/sắp xếp sản phẩm, game gần đây, Spotlight và chế độ tập trung.
+- Xem nhanh sản phẩm, sản phẩm cùng game, ảnh phóng to, yêu thích, giỏ hàng nhiều món, mua lại và biên nhận đơn.
+- Hồ sơ thành viên, cấp bậc/huy hiệu dựa trên số đơn hoàn thành, lịch sử đơn/nạp và trung tâm hỗ trợ dạng ticket.
+- Admin có quản lý sản phẩm, kho acc, sao chép sản phẩm, chỉnh sửa hàng loạt, cảnh báo kho thấp, báo cáo lợi nhuận khi có giá vốn, nhật ký thay đổi, hộp thư hỗ trợ và chỉnh nội dung/trạng thái shop.
+- Giỏ hàng và danh sách yêu thích hiện được lưu trên trình duyệt hiện tại. Chúng chưa đồng bộ giữa nhiều thiết bị.
+- Chat realtime, thông báo push/email khi nhập lại hàng, kéo-thả bố cục trang chủ, lịch sale tự động và biến thể gói dịch vụ nhiều cấp cần tích hợp backend/nhà cung cấp riêng trước khi bật. Không hiển thị chức năng này như đã hoạt động.
+
+## 5. Migration bổ sung cho đợt nâng cấp 24/12
+Chỉ chạy sau schema.sql và các migration hiện có của ANBUI, đặc biệt cần có is_anbui_admin(), bảng coupons và account_inventory.
+
+Chạy lần lượt trong Supabase → SQL Editor:
+1. supabase/migrations/20261224_cart_game_spotlight_profit.sql
+2. supabase/migrations/20261224_support_and_audit.sql
+3. supabase/migrations/20261224_store_settings_and_price_history.sql
+
+Sau khi chạy:
+- Giỏ hàng nhiều sản phẩm dùng RPC place_cart_order; trừ ví, tạo các đơn con và xuất kho acc trong cùng một transaction. Acc không được công khai username/mật khẩu khi chỉ xem tồn kho.
+- Game được gắn vào từng sản phẩm trong admin. Sản phẩm hiện có thuộc nhóm item/dịch vụ được gán mặc định Blox Fruits; hãy chỉnh lại Game cho các mặt hàng khác.
+- Nhập giá vốn để xem lợi nhuận. Giá vốn chỉ được snapshot trên đơn mới; đơn lịch sử không có dữ liệu sẽ hiển thị “Chưa có giá vốn”.
+- Hộp thư hỗ trợ cần migration số 2; nhật ký sản phẩm và lịch sử giá ghi từ lúc trigger được cài đặt, không tạo lại lịch sử cũ.
+- Chế độ bảo trì được kiểm tra ở database và chặn đơn mới; admin vẫn truy cập được để quản lý.
+- Giỏ hàng/yêu thích được giữ trên cùng trình duyệt, không phải đồng bộ tài khoản đa thiết bị.
+
+## 6. An toàn vận hành
 - Không yêu cầu hoặc lưu mật khẩu Roblox của khách.
 - Không dùng LocalStorage để lưu phiên đăng nhập hay số dư; Supabase Auth quản lý phiên.
 - Không sửa số dư trực tiếp từ trình duyệt.
