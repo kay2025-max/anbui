@@ -6,7 +6,6 @@ create table if not exists public.store_settings (
   maintenance_mode boolean not null default false,
   maintenance_message text not null default 'ANBUI đang bảo trì. Vui lòng quay lại sau hoặc liên hệ fanpage hỗ trợ.',
   announcement text not null default 'Theo dõi trạng thái đơn hàng trong tài khoản ANBUI.',
-  updated_by uuid references public.profiles(id) on delete set null,
   updated_at timestamptz not null default now()
 );
 insert into public.store_settings(id) values(true) on conflict(id) do nothing;
@@ -38,7 +37,6 @@ begin
       maintenance_mode=coalesce(p_maintenance_mode,false),
       maintenance_message=trim(p_maintenance_message),
       announcement=trim(coalesce(p_announcement,'')),
-      updated_by=auth.uid(),
       updated_at=now()
   where id=true;
   return 'Đã lưu cài đặt cửa hàng.';
@@ -71,7 +69,6 @@ create table if not exists public.product_price_history (
   product_name text not null,
   old_price bigint not null,
   new_price bigint not null,
-  changed_by uuid,
   changed_at timestamptz not null default now()
 );
 create index if not exists product_price_history_product_idx
@@ -86,8 +83,8 @@ returns trigger language plpgsql security definer set search_path=public
 as $$
 begin
   if old.price is distinct from new.price then
-    insert into public.product_price_history(product_id,product_name,old_price,new_price,changed_by)
-    values(new.id,new.name,old.price,new.price,auth.uid());
+    insert into public.product_price_history(product_id,product_name,old_price,new_price)
+    values(new.id,new.name,old.price,new.price);
   end if;
   return new;
 end;
