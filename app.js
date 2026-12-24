@@ -360,7 +360,9 @@ $("announcement-close")?.addEventListener("click",()=>{$("announcement-bar").hid
 try{if(sessionStorage.getItem("anbui-announcement-hidden")==="1")$("announcement-bar").hidden=true;}catch{}
 function routePages(){
  const id=(location.hash||"#home").slice(1);
- const page=["home","cart","deposit","account","orders","help",...(currentRole==="admin"?["admin"]:[])].includes(id)?id:"notfound";
+ const pages=["home","cart","deposit","account","orders","help",...(currentRole==="admin"?["admin"]:[])];
+ const target=document.getElementById(id),section=target?.closest(".page-section");
+ const page=pages.includes(id)?id:(section?.id|| (target?.closest(".home-page")?"home":"notfound"));
  document.querySelector(".home-page")?.classList.toggle("active",page==="home");$("not-found")?.classList.toggle("active",page==="notfound");
  document.querySelectorAll(".page-section").forEach(x=>x.classList.toggle("active",x.id===page));
  document.querySelectorAll(".main-nav a").forEach(x=>x.classList.toggle("active",x.getAttribute("href")==="#"+page));
@@ -465,8 +467,14 @@ document.addEventListener("click",async e=>{
 const savedKey="anbui-favorites-v1";
 let savedProducts=new Set();try{savedProducts=new Set(JSON.parse(localStorage.getItem(savedKey)||"[]"));}catch{}
 const detailDialog=document.createElement("dialog");detailDialog.className="product-detail-dialog";document.body.append(detailDialog);
-function openProductDetail(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;detailDialog.innerHTML='<button type="button" class="detail-close" aria-label="Đóng">×</button><span class="eyebrow">CHI TIẾT SẢN PHẨM</span><h2>'+escapeHtml(p.name)+'</h2><p>'+escapeHtml(p.description||"Liên hệ hỗ trợ nếu cần thêm thông tin.")+'</p><p class="price">'+money(p.price)+'</p><div class="detail-actions"><button class="btn btn-primary" type="button" data-detail-buy="'+escapeHtml(p.id)+'">Đặt mua</button><button class="btn btn-outline" type="button" data-favorite="'+escapeHtml(p.id)+'">'+(savedProducts.has(String(p.id))?"Bỏ yêu thích":"♡ Yêu thích")+'</button></div>';detailDialog.showModal();}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-detail]");if(b){openProductDetail(b.dataset.detail);return;}if(e.target.closest(".detail-close"))detailDialog.close();const fav=e.target.closest("[data-favorite]");if(fav){const id=fav.dataset.favorite;savedProducts.has(id)?savedProducts.delete(id):savedProducts.add(id);try{localStorage.setItem(savedKey,JSON.stringify([...savedProducts]));}catch{}fav.textContent=savedProducts.has(id)?"Bỏ yêu thích":"♡ Yêu thích";}const buy=e.target.closest("[data-detail-buy]");if(buy){detailDialog.close();const original=[...document.querySelectorAll("[data-buy]")].find(x=>x.dataset.buy===buy.dataset.detailBuy);original?.click();}});
+function openProductDetail(id){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ const related=products.filter(x=>x.id!==p.id&&x.game===p.game).slice(0,3);
+ const stock=p.category==="account"?(p.available_stock===undefined?"Kho được kiểm tra khi thanh toán":p.available_stock>0?"Còn "+p.available_stock+" acc":"Tạm hết hàng"):"";
+ detailDialog.innerHTML='<button type="button" class="detail-close" aria-label="Đóng">×</button><span class="eyebrow">CHI TIẾT SẢN PHẨM · '+escapeHtml(p.game||"Roblox")+'</span>'+(p.image_url?'<div class="detail-image-frame"><img src="'+escapeHtml(p.image_url)+'" alt="'+escapeHtml(p.name)+'"></div>':'')+'<h2>'+escapeHtml(p.name)+'</h2><p>'+escapeHtml(p.description||"Liên hệ hỗ trợ nếu cần thêm thông tin.")+'</p>'+(stock?'<small class="product-stock">'+escapeHtml(stock)+'</small>':"")+'<p class="price">'+money(p.price)+'</p><div class="detail-actions"><button class="btn btn-primary" type="button" data-detail-add-cart="'+escapeHtml(p.id)+'">Thêm vào giỏ</button><button class="btn btn-outline" type="button" data-favorite="'+escapeHtml(p.id)+'">'+(savedProducts.has(String(p.id))?"Bỏ yêu thích":"♡ Yêu thích")+'</button></div>'+(related.length?'<div class="related-products"><h3>Sản phẩm cùng game</h3>'+related.map(x=>'<button type="button" data-detail="'+escapeHtml(x.id)+'"><span>'+escapeHtml(x.name)+'</span><b>'+money(x.price)+'</b></button>').join("")+'</div>':'');
+ detailDialog.showModal();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-detail]");if(b){openProductDetail(b.dataset.detail);return;}if(e.target.closest(".detail-close"))detailDialog.close();const fav=e.target.closest("[data-favorite]");if(fav){const id=fav.dataset.favorite;savedProducts.has(id)?savedProducts.delete(id):savedProducts.add(id);try{localStorage.setItem(savedKey,JSON.stringify([...savedProducts]));}catch{}fav.textContent=savedProducts.has(id)?"Bỏ yêu thích":"♡ Yêu thích";renderProducts();}const buy=e.target.closest("[data-detail-buy]");if(buy){detailDialog.close();const original=[...document.querySelectorAll("[data-buy]")].find(x=>x.dataset.buy===buy.dataset.detailBuy);original?.click();}});
 
 function refreshSearchSuggestions(){const list=document.getElementById("shop-search-suggestions");if(!list)return;const names=[...new Set(["Blox Fruits","Steal a Brainrot","Roblox","Grow a Garden",...products.map(p=>p.name)])];list.replaceChildren(...names.map(name=>{const option=document.createElement("option");option.value=name;return option;}));}
 
